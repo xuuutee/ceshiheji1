@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>你有多少"恋爱脑"？💔</title>
+<link rel="stylesheet" href="quiz-style.css">
+<style>:root{  --theme-pk:#ff6b9d;--theme-pu:#c084fc;
+  --theme-bg1:#fff0f6;--theme-accent:linear-gradient(135deg,#ff6b9d,#c084fc);
+  --theme-g1:#ff6b9d;--theme-g2:#c084fc;
+  --tag-bg:rgba(255,107,157,.1);--sel-bg:rgba(255,107,157,.1);
+  --glow1:rgba(255,107,157,.18);--glow2:rgba(192,132,252,.18);}</style>
+<script src="quiz-engine.js" defer></script>
+</head>
+<body>
+<div id="particles-bg"></div>
+<nav>
+  <a href="index.html" class="nav-back">← 首页</a>
+  <div class="nav-title">恋爱脑测试</div>
+</nav>
+<div class="wrap">
+  <div id="start-screen">
+    <div class="start-hero">
+      <div class="start-eyebrow">✦ 恋爱心理 · 超准 ✦</div>
+      <span class="start-icon">💔</span>
+      <h1 class="start-title">你有多少"恋爱脑"？</h1>
+      <p class="start-sub">15道真实情景题<br>测出你的恋爱清醒度</p>
+    </div>
+    <div class="start-card">
+      <div class="start-stats">
+        <div class="stat-item"><span class="stat-n">15</span><span class="stat-l">道题</span></div>
+        <div class="stat-item"><span class="stat-n">3min</span><span class="stat-l">完成</span></div>
+        <div class="stat-item"><span class="stat-n">4选项</span><span class="stat-l">更准确</span></div>
+      </div>
+      <div class="start-features">
+        <div class="feat"><span class="feat-icon">💡</span><span>揭开你在感情里的真实状态</span></div>
+        <div class="feat"><span class="feat-icon">🔍</span><span>分析你的恋爱模式和底线</span></div>
+        <div class="feat"><span class="feat-icon">💕</span><span>专属个性化洞察</span></div>
+      </div>
+      <button class="btn-start" id="start-btn">开始测试 💔</button>
+    </div>
+  </div>
+
+
+  <div id="quiz-screen" style="display:none">
+    <div class="progress-box">
+      <div class="prog-hd"><span class="prog-lbl">✨ 答题中</span><span class="prog-cnt" id="q-count">1 / ?</span></div>
+      <div class="prog-track"><div id="progress-bar" style="width:0%"></div></div>
+    </div>
+    <div id="questions-container"></div>
+    <div class="nav-btns">
+      <button class="btn-prev" id="btn-prev" onclick="QuizEngine.prevQ()">← 上一题</button>
+      <button class="btn-next" id="btn-next" onclick="QuizEngine.nextQ()" disabled>下一题 →</button>
+    </div>
+  </div>
+  <div id="result-screen" style="display:none">
+    <div class="result-card">
+      <span id="result-emoji">✨</span>
+      <div id="score-ring-wrap">
+        <svg viewBox="0 0 120 120"><defs>
+          <linearGradient id="rGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ff6b9d"/>
+            <stop offset="100%" stop-color="#c084fc"/>
+          </linearGradient>
+        </defs>
+        <circle class="score-bg" cx="60" cy="60" r="50"/>
+        <circle id="score-circle" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="314"/>
+        </svg>
+        <div class="score-center"><span id="score-num">0</span><span id="score-max">/ ?</span></div>
+      </div>
+      <div id="city-photo-wrap"></div>
+      <div id="result-type"></div>
+      <div id="result-tagline"></div>
+      <div id="result-bars"></div>
+      <div id="result-desc"></div>
+    </div>
+
+    <div class="kimi-section">
+      <div class="kimi-hd">
+        <div class="kimi-dot"></div>
+        <span class="kimi-title-text">专属分析</span>
+      </div>
+      <div id="kimi-analysis">分析中…</div>
+    </div>
+
+    <div class="cta-section">
+      <div class="cta-title">还想测测其他的？ 💕</div>
+      <div class="cta-sub">每个测试都能帮你更了解自己</div>
+      <div class="other-tests">
+        <div class="other-tests-title">其他测试</div>
+        <div class="other-tests-grid">
+          <a href="love-brain.html" class="other-test-btn">💔 恋爱脑</a><a href="scumbag.html" class="other-test-btn">😈 识渣</a><a href="eq.html" class="other-test-btn">🧠 情商</a><a href="money.html" class="other-test-btn">💰 赚钱力</a><a href="city.html" class="other-test-btn">🌆 天选之城</a><a href="beauty.html" class="other-test-btn">😍 颜值</a>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-retry" onclick="QuizEngine.retry()">↺ 再测一次</button>
+  </div>
+  <div class="footer">💕 超准测试合集 · 认识自己，才能更好地爱自己</div>
+</div>
+<script>
+window.QUIZ_CONFIG = {
+  name:'恋爱脑测试',
+  particles:['💕','💗','🌸','✨','💞','💝','🦋'],
+  kimiPrompt: function(result, score, maxScore, answerDetail) {
+    return `你是一位温柔的恋爱心理顾问，用真诚的闺蜜口吻帮人看清自己的情感模式。
+
+用户完成了恋爱脑测试，结果是「${result.type}」，得分${score}/${maxScore}。
+答题路径：${answerDetail}
+
+请用约200字写一段分析（纯文字，不要标题符号）：
+——先说她在感情里的核心模式（2-3句，要有洞察不要泛泛）
+——指出她最值得注意的一个"暗区"（结合答题具体说）
+——最后一句温暖有力的话送给她
+语言要像真人说话，口语化，有温度，绝对不能有AI感。`;
+  },
+  questions:[
+    {text:'深夜12点，他发来消息"睡了吗？想你"，但今天白天他对你的消息完全已读不回。你会怎么想？',emotion:'🌙 深夜的温柔，可能是孤独的替代品',
+     opts:['他只是白天太忙了，晚上才有时间想我，我愿意接受','有点矛盾，但收到还是会开心，先回应再说','白天不回深夜才发，这个规律本身值得想一想','他只在需要情感安慰时联系我，我需要想清楚要什么']},
+    {text:'你们吵架了，你认为是他的问题，但他一直不主动，冷战第三天。你会怎么做？',emotion:'❄️ 冷战里，谁先开口谁就输了吗？',
+     opts:['忍不住先去找他，冷战让我很煎熬，关系比输赢重要','发条委婉的消息试探，看他反应再决定','坚持等他来，这次确实是他的问题，不想每次都我先低头','主动找他，但明确说清楚我的感受和他需要道歉的原因']},
+    {text:'你发现他在交往期间一直和前任保持联系，他说"只是普通朋友"。你会怎么处理？',emotion:'📱 "普通朋友"这三个字，你信吗？',
+     opts:['选择相信他，感情需要信任，不能因猜疑破坏关系','心里不舒服，但怕显得小气，说没关系但一直在意','跟他说我的感受，问他能不能减少联系，看他怎么反应','直接提出边界：我无法接受这种情况，需要他做出选择']},
+    {text:'你特别喜欢一个人，但他态度总是若即若离——偶尔很热情，大多数时候很平淡。你会怎么做？',emotion:'🎢 忽冷忽热，最让人上瘾也最伤人',
+     opts:['更努力表现自己，让他看到我的好，争取他的回应','顺其自然，热情时享受，平淡时也接受','直接问他：你对我到底是什么感觉？给我一个明确答案','慢慢降低投入，如果他不主动我就收手']},
+    {text:'朋友说"你为他改变了好多，我快不认识你了"。你的第一反应是什么？',emotion:'🦋 为爱改变，是成长还是迷失？',
+     opts:['为爱改变是正常的，喜欢一个人就会自然变成他喜欢的样子','有点担心，但觉得朋友不太理解，感情里互相影响是必然的','认真想：哪些改变是我真心认同的，哪些是因为怕失去他','这是重要警示：我需要评估自己有没有在这段关系里失去自我']},
+    {text:'他说"我最近压力很大，需要一些空间"，然后一周没怎么联系你。你会怎么做？',emotion:'🌫️ "需要空间"背后，可能有很多种意思',
+     opts:['完全理解并等待，偶尔发消息关心，不给他任何压力','表示理解但很焦虑，忍不住刷他社交媒体看他在干嘛','给他空间的同时明确说：我需要知道我们关系的基本状态','尊重他需要空间，同时把精力放回自己身上充实地过']},
+    {text:'你们在一起半年，他从来没在社交媒体上提过你，你怎么看这件事？',emotion:'🔮 被藏起来的关系，到底算什么？',
+     opts:['不在意，感情是两个人的事，不需要向外人证明','有点在意，但怕提这个显得太敏感，所以一直没说','找个合适时机自然地问问他：你是不是不习惯网上晒感情？','直接说清楚：我希望在你的生活里有一定的存在感']},
+    {text:'你在经历一段很累但舍不得放手的感情。你觉得"累"的根本原因是什么？',emotion:'😮‍💨 说不清楚的累，有时候是最重要的信号',
+     opts:['因为付出太多，希望对方同样付出，这种期待本身就是负担','因为不确定感，不知道对方是不是真的在乎，焦虑让我累','因为我们之间有些根本性的不匹配，但我不想承认','因为我一直扮演"更爱那个人"的角色，没有得到平等回应']},
+    {text:'他突然消失两天（手机开着但不回你），第三天说"最近状态不好，没心情聊天"，你怎么回应？',emotion:'📵 消失两天后的一句解释，你怎么接？',
+     opts:['立刻说"没关系，需要陪伴时告诉我"，体谅他状态不好','说理解，但忍不住问是不是和我有关','说"理解你需要空间，但两天不联系对我也有影响，下次可以提前说吗"','认真想想：如果这种情况反复出现，这段关系值不值得继续']},
+    {text:'你们约好的约会，他临时以"工作"为由爽约，这已经是这个月第三次了。你会怎么做？',emotion:'📅 第三次——这个数字有没有让你停下来想一想？',
+     opts:['再次理解，工作重要，感情需要迁就现实，下次再约','有点失望，说好吧，但心里开始有情绪在积累','认真跟他说：这个月第三次了，我需要知道我在你优先级里排哪里','直接告诉他：频繁爽约让我感到不被重视，如果不改变我会认真考虑这段关系']},
+    {text:'每次提出某件事让你不舒服，他都说"你想太多了"。你会怎么处理？',emotion:'💬 "你太敏感了"——是安慰还是否定？',
+     opts:['觉得可能真的是自己想多了，努力调整自己不再提','感到委屈，但说不清楚怎么反驳，只能暂时沉默','明确告诉他：我的感受是真实存在的，说我敏感解决不了问题','把他这个反应当信息来处理：一个人对你情绪的回应方式就是关系质量的缩影']},
+    {text:'好朋友不喜欢你的伴侣，理由是"他对你不够好"。你会怎么看？',emotion:'👭 最了解你的人说"他对你不够好"，你怎么想？',
+     opts:['觉得朋友不了解我们，感情的事外人看不清，不太在意','有点动摇，但倾向于相信自己的感受，再观察一下','认真问朋友具体看到了什么，局外人的视角有时能看到我们看不到的','把朋友的观察当参考，结合自己的感受综合判断，不一边倒']},
+    {text:'分手三个月后，他突然联系你说"我想清楚了，我们还有机会吗？"你会怎么回应？',emotion:'📩 三个月后的那条消息，是爱还是孤独？',
+     opts:['认真考虑复合，他主动来找我说明他也在乎','很复杂，心动但有顾虑，想先见面聊聊','问他：你想清楚了什么？当初的问题现在有什么不同？','感谢他坦诚，但重新开始需要具体的改变，不只是"想清楚了"三个字']},
+    {text:'你在感情中给自己设定的底线是什么？',emotion:'🚧 底线，是你给自己最后的保护',
+     opts:['没有特别明确的底线，感情里很多事要随机应变','有底线，但真正喜欢一个人时底线可能会因情绪而模糊','有几条清楚的底线，遇到时非常不舒服，但不一定每次都能立刻执行','底线对我来说是清晰的，触碰了就是触碰了，不会因为喜欢而改变']},
+    {text:'如果用一句话概括你在感情里最想要的，你会选哪个？',emotion:'💫 说出你真正想要的，需要一点勇气',
+     opts:['我想要一段让我感觉"他很需要我"的关系，这让我有安全感','我想要陪伴和温暖，不需要轰轰烈烈，平静在一起就很好','我想要一段平等的关系，双方都投入、都有边界、都保留自我','我想要一段让我越来越好的关系，而不是让我越来越消耗的']},
+  ],
+  results:[
+    {minPct:.75,maxPct:1,emoji:'🥹',type:'深度恋爱脑 💘',tagline:'你用全力去爱，却忘了留一点给自己',
+     desc:'你在感情里投入程度极高，有极强的共情力和付出欲。你的爱是真诚的，但你很容易把对方的情绪当成自己的责任，把关系的稳定建立在自己的忍让上。',
+     fallbackInsight:'你不是不知道某些时候哪里不对劲，只是你的爱让你更愿意给对方解释，而不是认真对待那个"不对劲"的感觉。爱自己，是你现在最需要练习的事 💕',
+     bars:[{label:'投入程度',pct:96,color:'#ff6b9d'},{label:'自我关注',pct:18,color:'#c084fc'},{label:'边界感',pct:22,color:'#f9a8d4'}]},
+    {minPct:.5,maxPct:.74,emoji:'🌸',type:'温柔型恋爱脑 💞',tagline:'你有情有义，只是有时候对自己不够狠',
+     desc:'你温柔而有责任感，懂得照顾对方，也有自己的判断力。但面对真正在乎的人，你的边界会悄悄变软——不是不知道，而是太想让关系好好的。',
+     fallbackInsight:'你其实比自己以为的更清醒，只是在"清醒地知道"和"清醒地行动"之间，还有一段路要走。慢慢来，你已经很不错了 💕',
+     bars:[{label:'投入程度',pct:72,color:'#ff6b9d'},{label:'自我关注',pct:52,color:'#c084fc'},{label:'边界感',pct:55,color:'#f9a8d4'}]},
+    {minPct:.28,maxPct:.49,emoji:'✨',type:'清醒平衡型 💫',tagline:'你能爱，也能退，这很难得',
+     desc:'你在感情里有很好的平衡感：既能全情投入，又能在必要时退一步看清楚。你对自己的需求有清晰认知，也愿意为关系努力，但不会因此失去自己。',
+     fallbackInsight:'你的清醒不是冷漠，而是真正的成熟。很多人一辈子都在学这件事，你已经走在前面了 💕',
+     bars:[{label:'投入程度',pct:60,color:'#ff6b9d'},{label:'自我关注',pct:68,color:'#c084fc'},{label:'边界感',pct:74,color:'#f9a8d4'}]},
+    {minPct:0,maxPct:.27,emoji:'💎',type:'高度清醒型 🧊',tagline:'你清醒，但有时这份清醒会让你错过一些温柔',
+     desc:'你在感情里非常理性，能快速识别不健康的模式并保护自己。但这份清醒有时来得太快——还没来得及感受，就已经开始分析了。',
+     fallbackInsight:'允许自己偶尔不那么理性，允许自己被一个人真正打动，这不是软弱，是另一种勇气 💕',
+     bars:[{label:'投入程度',pct:30,color:'#ff6b9d'},{label:'自我关注',pct:90,color:'#c084fc'},{label:'边界感',pct:88,color:'#f9a8d4'}]},
+  ]
+};
+</script>
+</body>
+</html>

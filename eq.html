@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>你的情商真的高吗？🧠</title>
+<link rel="stylesheet" href="quiz-style.css">
+<style>:root{  --theme-pk:#0d9488;--theme-pu:#14b8a6;
+  --theme-bg1:#f0fdfa;--theme-accent:linear-gradient(135deg,#0d9488,#34d399);
+  --theme-g1:#0d9488;--theme-g2:#34d399;
+  --tag-bg:rgba(13,148,136,.1);--sel-bg:rgba(13,148,136,.1);
+  --glow1:rgba(13,148,136,.16);--glow2:rgba(52,211,153,.16);}</style>
+<script src="quiz-engine.js" defer></script>
+</head>
+<body>
+<div id="particles-bg"></div>
+<nav>
+  <a href="index.html" class="nav-back">← 首页</a>
+  <div class="nav-title">情商测试</div>
+</nav>
+<div class="wrap">
+  <div id="start-screen">
+    <div class="start-hero">
+      <div class="start-eyebrow">✦ 人格分析 · 超准 ✦</div>
+      <span class="start-icon">🧠</span>
+      <h1 class="start-title">你的情商真的高吗？</h1>
+      <p class="start-sub">12道真实场景题<br>测出你的情绪感知和管理能力</p>
+    </div>
+    <div class="start-card">
+      <div class="start-stats">
+        <div class="stat-item"><span class="stat-n">12</span><span class="stat-l">道题</span></div>
+        <div class="stat-item"><span class="stat-n">3min</span><span class="stat-l">完成</span></div>
+        <div class="stat-item"><span class="stat-n">4选项</span><span class="stat-l">更准确</span></div>
+      </div>
+      <div class="start-features">
+        <div class="feat"><span class="feat-icon">🎯</span><span>场景化测试，比问卷更真实</span></div>
+        <div class="feat"><span class="feat-icon">🤝</span><span>分析你在压力下的人际处理</span></div>
+        <div class="feat"><span class="feat-icon">🌱</span><span>找到你的情商成长方向</span></div>
+      </div>
+      <button class="btn-start" id="start-btn">开始测试 🧠</button>
+    </div>
+  </div>
+
+
+  <div id="quiz-screen" style="display:none">
+    <div class="progress-box">
+      <div class="prog-hd"><span class="prog-lbl">✨ 答题中</span><span class="prog-cnt" id="q-count">1 / ?</span></div>
+      <div class="prog-track"><div id="progress-bar" style="width:0%"></div></div>
+    </div>
+    <div id="questions-container"></div>
+    <div class="nav-btns">
+      <button class="btn-prev" id="btn-prev" onclick="QuizEngine.prevQ()">← 上一题</button>
+      <button class="btn-next" id="btn-next" onclick="QuizEngine.nextQ()" disabled>下一题 →</button>
+    </div>
+  </div>
+  <div id="result-screen" style="display:none">
+    <div class="result-card">
+      <span id="result-emoji">✨</span>
+      <div id="score-ring-wrap">
+        <svg viewBox="0 0 120 120"><defs>
+          <linearGradient id="rGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#0d9488"/>
+            <stop offset="100%" stop-color="#34d399"/>
+          </linearGradient>
+        </defs>
+        <circle class="score-bg" cx="60" cy="60" r="50"/>
+        <circle id="score-circle" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="314"/>
+        </svg>
+        <div class="score-center"><span id="score-num">0</span><span id="score-max">/ ?</span></div>
+      </div>
+      <div id="city-photo-wrap"></div>
+      <div id="result-type"></div>
+      <div id="result-tagline"></div>
+      <div id="result-bars"></div>
+      <div id="result-desc"></div>
+    </div>
+
+    <div class="kimi-section">
+      <div class="kimi-hd">
+        <div class="kimi-dot"></div>
+        <span class="kimi-title-text">专属分析</span>
+      </div>
+      <div id="kimi-analysis">分析中…</div>
+    </div>
+
+    <div class="cta-section">
+      <div class="cta-title">还想测测其他的？ 💕</div>
+      <div class="cta-sub">每个测试都能帮你更了解自己</div>
+      <div class="other-tests">
+        <div class="other-tests-title">其他测试</div>
+        <div class="other-tests-grid">
+          <a href="love-brain.html" class="other-test-btn">💔 恋爱脑</a><a href="scumbag.html" class="other-test-btn">😈 识渣</a><a href="eq.html" class="other-test-btn">🧠 情商</a><a href="money.html" class="other-test-btn">💰 赚钱力</a><a href="city.html" class="other-test-btn">🌆 天选之城</a><a href="beauty.html" class="other-test-btn">😍 颜值</a>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-retry" onclick="QuizEngine.retry()">↺ 再测一次</button>
+  </div>
+  <div class="footer">💕 超准测试合集 · 认识自己，才能更好地爱自己</div>
+</div>
+<script>
+window.QUIZ_CONFIG = {
+  name:'情商测试',
+  particles:['🧠','💡','🌊','✨','🎯','🤝','🌱'],
+  kimiPrompt: function(result, score, maxScore, answerDetail) {
+    return `你是一位洞察力强的心理顾问，帮人了解自己在人际关系中的情绪模式。
+
+用户完成了情商测试，结果是「${result.type}」，得分${score}/${maxScore}。
+答题路径：${answerDetail}
+
+请用约200字写一段分析（纯文字，不要任何格式）：
+——根据答题路径，指出她在情绪处理上最明显的一个特质（要有具体依据）
+——说明这个特质在哪种场景下是优势，哪种场景下需要注意
+——一句真实有力的话收尾
+语言要自然流畅，像一个聪明的朋友说话，不要像心理报告。`;
+  },
+  questions:[
+    {text:'好朋友向你倾诉失恋，哭了很久，她没有问你的建议。你会怎么回应？',emotion:'🤗 哭泣的朋友，需要的究竟是什么？',
+     opts:['先说"他这样做确实不对"，让她知道你站她这边，然后帮她分析','先说"先别哭了，跟我说说发生什么了"，听完再判断','先沉默陪着她，等情绪稍稳说"我在这里，你说吧"','帮她分析他们之间的关系问题，提供实际的解决建议']},
+    {text:'你在会议上提了个方案，同事当场指出了一个你没想到的漏洞，全场都看着你。你会怎么做？',emotion:'😰 被当众指出问题，这一刻最考验情商',
+     opts:['立刻解释自己方案的依据，为什么那个漏洞没那么严重','沉默一下，说"这个点我没考虑到，谢谢你，我回去补充"','当场承认漏洞，把讨论引向"那我们怎么解决这个问题"','感谢同事，事后私下和他讨论，看是否真的是个问题']},
+    {text:'你正在赶重要截止日期，同事来找你帮忙解决一个"很紧急"的小问题，但你手头的事更重要。',emotion:'⏰ 别人的紧急和自己的重要，怎么平衡？',
+     opts:['停下来帮他，因为不帮会显得不友善，他说紧急就是紧急','先帮他把最紧急的部分解决，再继续自己的工作','说"我有个截止时间，30分钟后我来找你，可以吗？"','告诉他你现在无法帮忙，建议他找其他人或自己先想想']},
+    {text:'你最近对室友的一些小事特别烦躁，但他们并没有做什么特别出格的事。你会怎么看待这种情绪？',emotion:'🌪️ 莫名的烦躁——情绪从哪里来？',
+     opts:['觉得是他们的问题，跟他们说一下让他们改改','压下去，这些小事不值得计较，情绪化是自己的问题','意识到情绪可能来自其他地方，先给自己空间想想最近的状态','跟他们说"我最近状态不太好，如果有什么反应过度的地方抱歉"']},
+    {text:'你正在和一个重要合作方谈判，对方提出了对你不利的条件，态度非常强硬。你会怎么应对？',emotion:'💼 对方强硬，你怎么既坚持立场又不破坏关系？',
+     opts:['直接拒绝，明确表达你不能接受这个条件，让他知道你的底线','表示理解他的立场，提出一个对双方都更有利的替代方案','先顺着他的话，说需要回去研究，买时间再想对策','询问他这个条件背后的核心需求是什么，看有没有其他方式满足']},
+    {text:'你给领导写了一份你认为很好的报告，但他只回复了"一般"。你会怎么应对这个反馈？',emotion:'📝 简短的差评，信息量其实很大',
+     opts:['感到受挫，但把它当激励，下次做得更好','去问领导"哪里需要改进"，希望得到更具体的反馈','先想想他说"一般"可能是指哪方面，再去跟他确认','觉得领导可能有情绪或判断标准不合理，心里有点委屈']},
+    {text:'朋友说了你很不愿意听的真话，关于你一个长期的缺点。你的第一反应是？',emotion:'💬 真话很难听，但有时候是最贵的礼物',
+     opts:['感到被冒犯，觉得朋友不够体谅，关系有点尴尬','表面接受，但心里不太认同，觉得他可能不完全理解你的情况','第一反应是防御，但事后会认真想想有没有道理','认真听，先不评判，事后一个人冷静下来好好想想']},
+    {text:'你自己情绪很差的时候，最容易出现的状态是什么？',emotion:'🌧️ 情绪低落时的你，是什么样子的？',
+     opts:['对身边的人没耐心甚至发火，事后后悔但当时控制不住','把情绪藏起来，表面正常，但会暴饮暴食或沉迷手机发泄','需要一个人待着，不想说话，等情绪过去再恢复正常','会找信任的人说说，或者写下来，帮自己理清情绪从哪里来']},
+    {text:'你和一个性格与你完全不同的人共事（你很细致，他很粗线条）。相处下来的真实感受是？',emotion:'🌈 和不一样的人在一起，你怎么相处？',
+     opts:['有摩擦，但能合作，有时对他的方式感到不耐烦','主动调整自己的沟通方式，找到对双方有效的相处方式','接受差异，但涉及标准和原则的事会坚持自己的方式','老实说有点累，跟自己相似的人合作会舒服很多']},
+    {text:'你在某件事上犯了一个错误，对另一个人造成了一些影响。你会怎么处理？',emotion:'🪞 犯错之后，你会怎么面对自己和对方？',
+     opts:['道歉，但会花很多时间在自我责备上，反复想为什么自己那么做','道歉，解释当时的情况，然后看怎么弥补','认真道歉，问对方这件事对他的影响，一起想解决方案','道歉，然后想清楚自己犯错的原因，避免下次同样的情况']},
+    {text:'团队里两个人关系紧张，互相不配合，已经影响项目进度。你会怎么处理？',emotion:'🤝 团队里的人际问题，你会主动介入吗？',
+     opts:['不介入，这是他们之间的私事，而且插手可能让情况更复杂','分别找两人聊，了解各自想法，再看怎么帮他们缓和','直接找他们开三方小会，把问题摆出来一起讨论','把情况汇报上级，这种影响项目的问题应该让管理层处理']},
+    {text:'你给自己的情商打几分（1-10分）？你觉得自己最需要提升的是什么？',emotion:'🪞 对自己诚实，需要勇气',
+     opts:['8-10分，我觉得自己在情绪管理和人际关系上处理得比较好','6-7分，大多数情况还好，但某些场景下会处理得不够成熟','4-5分，我知道自己有明显的不足，但不知道怎么改善','3分以下，我在情绪管理上经常遇到困难，对自己和别人都造成了影响']},
+  ],
+  results:[
+    {minPct:.72,maxPct:1,emoji:'🌟',type:'高情商达人 EQ+',tagline:'你懂自己，也懂别人，这很难得',
+     desc:'你有很强的情绪感知和自我管理能力，能在压力和冲突的情况下保持清醒，既能照顾自己的感受，也能理解对方的处境。',
+     fallbackInsight:'你不是没有情绪，是你能和情绪做朋友。这是大多数人花很长时间才能学会的事 💕',
+     bars:[{label:'情绪感知',pct:90,color:'#0d9488'},{label:'自我管理',pct:88,color:'#34d399'},{label:'人际适应',pct:86,color:'#a7f3d0'}]},
+    {minPct:.44,maxPct:.71,emoji:'🎭',type:'情商中等偏高 📈',tagline:'你在正确的方向上，还有成长空间',
+     desc:'你有不错的情绪意识，在大多数场合能妥善处理人际关系。但在压力较大或情绪激动时，反应有时会比理想中更冲动一点。',
+     fallbackInsight:'你知道怎么做是对的，只是在当下的情绪里执行起来有时有延迟——这种意识本身已经很有价值 💕',
+     bars:[{label:'情绪感知',pct:66,color:'#0d9488'},{label:'自我管理',pct:60,color:'#34d399'},{label:'人际适应',pct:68,color:'#a7f3d0'}]},
+    {minPct:0,maxPct:.43,emoji:'🌱',type:'情商成长中 💪',tagline:'真诚是你最好的底色，方法可以慢慢学',
+     desc:'你可能在某些情绪场景下比较直接，或者对他人感受的感知还在发展中。好消息是情商不是天生的，可以通过真正的反思和练习来提升。',
+     fallbackInsight:'你愿意做这个测试，就说明你想了解自己——这种意愿本身就是情商成长的起点 💕',
+     bars:[{label:'情绪感知',pct:38,color:'#0d9488'},{label:'自我管理',pct:44,color:'#34d399'},{label:'人际适应',pct:36,color:'#a7f3d0'}]},
+  ]
+};
+</script>
+</body>
+</html>

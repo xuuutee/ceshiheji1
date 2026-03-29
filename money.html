@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>你的赚钱能力几分？💰</title>
+<link rel="stylesheet" href="quiz-style.css">
+<style>:root{  --theme-pk:#d97706;--theme-pu:#f59e0b;
+  --theme-bg1:#fffbeb;--theme-accent:linear-gradient(135deg,#d97706,#fcd34d);
+  --theme-g1:#d97706;--theme-g2:#fcd34d;
+  --tag-bg:rgba(217,119,6,.1);--sel-bg:rgba(217,119,6,.1);
+  --glow1:rgba(217,119,6,.18);--glow2:rgba(252,211,77,.18);}</style>
+<script src="quiz-engine.js" defer></script>
+</head>
+<body>
+<div id="particles-bg"></div>
+<nav>
+  <a href="index.html" class="nav-back">← 首页</a>
+  <div class="nav-title">赚钱能力测试</div>
+</nav>
+<div class="wrap">
+  <div id="start-screen">
+    <div class="start-hero">
+      <div class="start-eyebrow">✦ 财富思维 · 超准 ✦</div>
+      <span class="start-icon">💰</span>
+      <h1 class="start-title">你的赚钱能力几分？</h1>
+      <p class="start-sub">12道真实决策题<br>测出你的财富思维模式</p>
+    </div>
+    <div class="start-card">
+      <div class="start-stats">
+        <div class="stat-item"><span class="stat-n">12</span><span class="stat-l">道题</span></div>
+        <div class="stat-item"><span class="stat-n">3min</span><span class="stat-l">完成</span></div>
+        <div class="stat-item"><span class="stat-n">4选项</span><span class="stat-l">更准确</span></div>
+      </div>
+      <div class="start-features">
+        <div class="feat"><span class="feat-icon">💡</span><span>真实决策场景，比问卷准10倍</span></div>
+        <div class="feat"><span class="feat-icon">🎯</span><span>找到你的财富思维瓶颈</span></div>
+        <div class="feat"><span class="feat-icon">🚀</span><span>给你具体可行的行动建议</span></div>
+      </div>
+      <button class="btn-start" id="start-btn">开始测试 💰</button>
+    </div>
+  </div>
+
+
+  <div id="quiz-screen" style="display:none">
+    <div class="progress-box">
+      <div class="prog-hd"><span class="prog-lbl">✨ 答题中</span><span class="prog-cnt" id="q-count">1 / ?</span></div>
+      <div class="prog-track"><div id="progress-bar" style="width:0%"></div></div>
+    </div>
+    <div id="questions-container"></div>
+    <div class="nav-btns">
+      <button class="btn-prev" id="btn-prev" onclick="QuizEngine.prevQ()">← 上一题</button>
+      <button class="btn-next" id="btn-next" onclick="QuizEngine.nextQ()" disabled>下一题 →</button>
+    </div>
+  </div>
+  <div id="result-screen" style="display:none">
+    <div class="result-card">
+      <span id="result-emoji">✨</span>
+      <div id="score-ring-wrap">
+        <svg viewBox="0 0 120 120"><defs>
+          <linearGradient id="rGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#d97706"/>
+            <stop offset="100%" stop-color="#fcd34d"/>
+          </linearGradient>
+        </defs>
+        <circle class="score-bg" cx="60" cy="60" r="50"/>
+        <circle id="score-circle" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="314"/>
+        </svg>
+        <div class="score-center"><span id="score-num">0</span><span id="score-max">/ ?</span></div>
+      </div>
+      <div id="city-photo-wrap"></div>
+      <div id="result-type"></div>
+      <div id="result-tagline"></div>
+      <div id="result-bars"></div>
+      <div id="result-desc"></div>
+    </div>
+
+    <div class="kimi-section">
+      <div class="kimi-hd">
+        <div class="kimi-dot"></div>
+        <span class="kimi-title-text">专属分析</span>
+      </div>
+      <div id="kimi-analysis">分析中…</div>
+    </div>
+
+    <div class="cta-section">
+      <div class="cta-title">还想测测其他的？ 💕</div>
+      <div class="cta-sub">每个测试都能帮你更了解自己</div>
+      <div class="other-tests">
+        <div class="other-tests-title">其他测试</div>
+        <div class="other-tests-grid">
+          <a href="love-brain.html" class="other-test-btn">💔 恋爱脑</a><a href="scumbag.html" class="other-test-btn">😈 识渣</a><a href="eq.html" class="other-test-btn">🧠 情商</a><a href="money.html" class="other-test-btn">💰 赚钱力</a><a href="city.html" class="other-test-btn">🌆 天选之城</a><a href="beauty.html" class="other-test-btn">😍 颜值</a>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-retry" onclick="QuizEngine.retry()">↺ 再测一次</button>
+  </div>
+  <div class="footer">💕 超准测试合集 · 认识自己，才能更好地爱自己</div>
+</div>
+<script>
+window.QUIZ_CONFIG = {
+  name:'赚钱能力测试',
+  particles:['💰','✨','💡','🚀','⭐','💎','🌟'],
+  kimiPrompt: function(result, score, maxScore, answerDetail) {
+    return `你是一位见过世面的创业导师，用直接但鼓励的方式帮人认清自己的财富思维。
+
+用户完成了赚钱能力测试，结果是「${result.type}」，得分${score}/${maxScore}。
+答题路径：${answerDetail}
+
+请用约200字写一段分析（纯文字，不要格式符号）：
+——根据答题路径，指出她财富思维里最明显的一个"限制"或"优势"（要具体，不泛泛）
+——告诉她这个特质在什么情况下会影响她赚钱（举一个具体场景）
+——给一条最直接有效的建议（不要鸡汤，要可操作）
+语言要直接、有力、务实，像一个真正想帮她的人说话。`;
+  },
+  questions:[
+    {text:'看到一个感觉有意思的副业机会，需要投入一些时间和几百元启动资金，成功率不确定。你会怎么做？',emotion:'⚡ 机会来了，你的第一反应最诚实',
+     opts:['先认真研究：市场规模、竞争情况、自己的差异化优势，搞清楚了再决定','感觉有意思就去试，启动成本低，试错成本可以接受','问问已经在做的人，看实际情况再决定要不要跟进','考虑了一下，觉得不确定性太高，还是稳妥一点算了']},
+    {text:'你有3万元闲置资金，你最可能的处理方式是？',emotion:'💸 钱怎么用，折射出你的财富思维',
+     opts:['拿出一部分做风险适中的投资，剩下的存着备用','全部放货币基金或存款，先保证安全，想好了再说','投入到某个副业或技能学习上，这是最好的投资','没有特别明确的计划，大概就先放着，有需要再取']},
+    {text:'你注意到所在行业出现了一个新趋势，可能在2-3年后影响到你的工作。你会怎么应对？',emotion:'🔮 看到趋势之后，你会做什么？',
+     opts:['现在就开始学相关技能，提前布局，不管结果如何至少不措手不及','先观察，等趋势更明朗了再决定，不想在不确定的事上花太多精力','关注这件事，但主要精力还是放在当下手头的工作上','觉得2-3年还早，到时候再说，现在想太多也没用']},
+    {text:'你完成了一个项目，对方觉得做得很好，说"下次还找你"。你会在这个时候说什么？',emotion:'💬 别人说"很好"之后，你能接住商机吗？',
+     opts:['说谢谢，如果有需要随时联系我','说谢谢，顺势问他有没有其他项目需要帮忙，或者能不能介绍给认识的人','介绍一下自己还能提供哪些服务，让他知道合作的可能性','说谢谢，然后加个微信，有机会再联系']},
+    {text:'你的时间按小时算，你觉得现在的时薪大概是多少？如果觉得低，你打算怎么提高？',emotion:'⏰ 时薪意识，是财富思维的基础',
+     opts:['认真算过，知道自己的时薪，并且有具体的计划去提升它','大概算过，知道不高，但还没想好怎么提高','没有仔细算过，但感觉自己的时间应该更值钱','没有从这个角度想过，按月拿工资，时薪这个概念不太适合我']},
+    {text:'你身边收入最高的朋友，你们有没有认真聊过他的思路？',emotion:'🌍 你身边的参照系，决定了你的天花板',
+     opts:['有，我们经常聊，他的思路给了我很多启发，我也在学习应用','知道他收入高，大概知道来源，但没有深聊过','收入高的朋友不多，而且感觉聊这个有点尴尬','我身边大家收入都差不多，没有特别突出的人']},
+    {text:'你的主业收入目前够用，但你有没有在做任何形式的被动收入或者副业布局？',emotion:'🌙 睡后收入——你开始想这件事了吗？',
+     opts:['有，已经在做，虽然还不多但在增长','有在想，也研究了一些方向，但还没有正式开始','想过，但不知道从哪里开始，而且时间精力有限','觉得主业稳定就够了，副业风险大而且很累']},
+    {text:'当你要为自己的服务或者产品定价，你通常是怎么想的？',emotion:'💰 定价方式，反映了你如何看待自己的价值',
+     opts:['参考市场价格，根据自己水平稍微调整，尽量不要太贵吓跑人','认真评估自己能带来的价值，定一个能体现价值的价格，不怕高','不太喜欢谈钱，通常对方给多少就接受，不好意思主动要价','会根据对象和项目具体判断，不是统一的标准']},
+    {text:'如果今年要给自己的收入提升30%，你现在能想到几条具体的路径？',emotion:'🚀 30%，你有几条路？',
+     opts:['能想到3条以上：提升技能竞争力、开拓副业渠道、优化现有资源……','能想到1-2条，但都还比较模糊，需要进一步细化','大方向上有想法，但具体怎么做还不清楚','说实话暂时还没想过，也不确定有没有可能']},
+    {text:'你愿意花多少钱在提升自己的技能或者知识上？',emotion:'📚 在自己身上的投资，你舍得吗？',
+     opts:['愿意花，如果能带来明确的回报，几千块都可以考虑','愿意在免费或低成本渠道上投入时间，但付费学习会比较谨慎','偶尔会买课或书，但不会花太多，担心花了钱没用','不太习惯为知识付费，网上免费资源已经足够了']},
+    {text:'你相信5年后的自己，会比现在赚更多钱吗？你的信心来自哪里？',emotion:'🔮 你对自己财务未来的信心，有没有具体支撑？',
+     opts:['相信，而且知道我在积累的东西（技能、资源、渠道）会在未来发挥作用','希望如此，信心主要来自"努力总会有回报"，没有特别具体的计划','不确定，感觉现在这条路走下去天花板有限，但还没找到改变的方向','不太确定，觉得收入很大程度上靠机遇，不完全是努力能决定的']},
+    {text:'你觉得自己现在最缺的是什么？',emotion:'🎯 找到缺口，才能找到突破口',
+     opts:['缺的不是方向和方法，而是执行力——我知道要做什么，但总是拖','缺一个能变现的技能或者一条具体的赚钱路径','缺资源和人脉，感觉自己的圈子限制了我的可能性','缺的是信念感，我对自己的赚钱能力没有足够的信心']},
+  ],
+  results:[
+    {minPct:.72,maxPct:1,emoji:'🤑',type:'天生赚钱命 💎',tagline:'你的思维方式已经和大多数人不一样了',
+     desc:'你有清晰的财富意识，敢于行动，会主动创造机会而不是等待机会。你对时间、价值和资源的思考方式，已经超越了大多数同龄人。',
+     fallbackInsight:'你已经有了正确的思维框架，现在需要的是把分散的直觉变成可复制的方法，系统化地把能力转化成收入 💕',
+     bars:[{label:'财富思维',pct:92,color:'#d97706'},{label:'行动力',pct:88,color:'#fcd34d'},{label:'资源整合',pct:84,color:'#fde68a'}]},
+    {minPct:.44,maxPct:.71,emoji:'📈',type:'潜力型选手 🌱',tagline:'你有感知，差的是系统化行动',
+     desc:'你对财富有一定的意识和方向感，但可能还停留在"想"的阶段多于"做"的阶段。或者你在做，但还缺少一个清晰的框架。',
+     fallbackInsight:'你距离突破不远，需要的不是更多信息，而是选一个方向，开始做，然后在做的过程中调整 💕',
+     bars:[{label:'财富思维',pct:65,color:'#d97706'},{label:'行动力',pct:56,color:'#fcd34d'},{label:'资源整合',pct:58,color:'#fde68a'}]},
+    {minPct:0,maxPct:.43,emoji:'🌱',type:'财富觉醒期 💡',tagline:'你还没开始，但开始从来都不晚',
+     desc:'你可能在财富意识上还处于早期阶段：倾向于确定性，对风险敏感，还没有习惯主动思考如何让钱工作。',
+     fallbackInsight:'改变思维不是一朝一夕的事，但有一件事可以现在就做：认真想想，你的时间和精力，现在花在哪里了？ 💕',
+     bars:[{label:'财富思维',pct:34,color:'#d97706'},{label:'行动力',pct:36,color:'#fcd34d'},{label:'资源整合',pct:40,color:'#fde68a'}]},
+  ]
+};
+</script>
+</body>
+</html>

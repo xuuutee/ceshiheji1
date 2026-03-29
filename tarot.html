@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<title>你的命盘原型牌 · 塔罗测试 🔮</title>
+<link rel="stylesheet" href="quiz-style.css">
+<style>
+:root{
+  --theme-pk:#7c3aed;
+  --theme-bg1:#0f0a1e;
+  --theme-accent:linear-gradient(135deg,#7c3aed,#c026d3);
+  --glow1:rgba(124,58,237,.25);
+  --glow2:rgba(192,38,211,.2);
+  --tm:#d4b8f0;
+  --tl:#9b7fc4;
+  --td:#f0e6ff;
+  /* 星空背景 */
+  --bg-dark:#0f0a1e;
+}
+
+/* =============================================
+   全局：深色星空主题
+============================================= */
+body{
+  background:var(--bg-dark) !important;
+  color:var(--td);
+}
+body::before{
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 20%,rgba(124,58,237,.22) 0%,transparent 55%),
+    radial-gradient(ellipse 60% 50% at 80% 80%,rgba(192,38,211,.18) 0%,transparent 55%),
+    radial-gradient(ellipse 40% 40% at 50% 50%,rgba(99,102,241,.12) 0%,transparent 60%) !important;
+}
+
+/* 星星背景 */
+.stars-bg{
+  position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;
+}
+.star{
+  position:absolute;border-radius:50%;
+  background:#fff;animation:twinkle linear infinite;
+}
+@keyframes twinkle{
+  0%,100%{opacity:.2;transform:scale(1)}
+  50%{opacity:.9;transform:scale(1.3)}
+}
+
+/* 导航深色版 */
+nav{
+  background:rgba(15,10,30,.9) !important;
+  border-bottom:1px solid rgba(124,58,237,.2) !important;
+}
+.nav-back{ background:rgba(124,58,237,.12) !important; color:#c4b5fd !important; }
+.nav-back:hover{ background:rgba(124,58,237,.25) !important; color:#e9d5ff !important; }
+.nav-title{ color:var(--td) !important; }
+
+/* 卡片深色版 */
+.t-card{
+  background:rgba(255,255,255,.04);
+  backdrop-filter:blur(20px);
+  border-radius:24px;
+  border:1px solid rgba(124,58,237,.25);
+  box-shadow:0 8px 40px rgba(124,58,237,.15),inset 0 1px 0 rgba(255,255,255,.06);
+  padding:28px 22px;
+  margin-bottom:18px;
+}
+
+/* =============================================
+   开始页
+============================================= */
+.t-hero{ text-align:center; padding:20px 0 16px; }
+.t-eyebrow{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:.7rem;letter-spacing:2.5px;font-weight:600;
+  padding:5px 16px;border-radius:30px;margin-bottom:16px;
+  background:rgba(124,58,237,.15);color:#c4b5fd;
+  border:1px solid rgba(124,58,237,.3);
+}
+.t-main-icon{
+  font-size:4rem;display:block;margin-bottom:14px;
+  filter:drop-shadow(0 0 20px rgba(192,38,211,.6));
+  animation:floatIcon 3s ease-in-out infinite;
+}
+@keyframes floatIcon{
+  0%,100%{transform:translateY(0) rotate(-3deg)}
+  50%{transform:translateY(-10px) rotate(3deg)}
+}
+.t-title{
+  font-size:clamp(1.7rem,5.5vw,2.4rem);
+  color:#f0e6ff;margin-bottom:10px;font-weight:700;line-height:1.3;
+  text-shadow:0 0 30px rgba(192,38,211,.4);
+}
+.t-sub{
+  font-size:.88rem;color:var(--tl);line-height:1.85;margin-bottom:28px;
+}
+
+.t-feats{ display:flex;flex-direction:column;gap:10px;margin-bottom:24px; }
+.t-feat{ display:flex;align-items:center;gap:10px;font-size:.86rem;color:var(--tm); }
+.t-feat-icon{ font-size:.95rem;width:22px;text-align:center;flex-shrink:0; }
+
+/* =============================================
+   按钮
+============================================= */
+.btn-t-primary{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:16px;border:none;border-radius:16px;
+  background:linear-gradient(135deg,#7c3aed,#c026d3);
+  color:#fff;font-size:1rem;font-weight:600;letter-spacing:1px;
+  cursor:pointer;transition:all .2s ease;
+  box-shadow:0 8px 28px rgba(124,58,237,.4),0 0 0 1px rgba(192,38,211,.3);
+  min-height:52px;will-change:transform;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-t-primary:hover{
+  transform:translateY(-2px);
+  box-shadow:0 12px 36px rgba(124,58,237,.55),0 0 20px rgba(192,38,211,.3);
+  filter:brightness(1.08);
+}
+.btn-t-primary:active{ transform:translateY(0); }
+.btn-t-primary:disabled{ opacity:.45;cursor:not-allowed;transform:none;box-shadow:none; }
+
+.btn-t-secondary{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:11px 22px;border:1px solid rgba(124,58,237,.35);border-radius:14px;
+  background:rgba(124,58,237,.08);
+  color:#c4b5fd;font-size:.84rem;font-weight:500;
+  cursor:pointer;transition:all .18s;min-height:44px;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-t-secondary:hover{ background:rgba(124,58,237,.18);border-color:rgba(124,58,237,.55); }
+
+/* =============================================
+   输入表单
+============================================= */
+#input-screen{ display:none; }
+
+.t-form-title{
+  font-size:1.05rem;font-weight:700;color:#e9d5ff;
+  margin-bottom:20px;text-align:center;
+}
+.t-form-row{ margin-bottom:18px; }
+.t-label{
+  display:block;font-size:.8rem;color:var(--tl);
+  font-weight:500;margin-bottom:8px;letter-spacing:.5px;
+}
+.t-label span{ color:#a78bfa;margin-left:4px; }
+
+.t-input-group{ display:flex;gap:10px; }
+.t-select,.t-input{
+  flex:1;padding:12px 14px;
+  background:rgba(124,58,237,.1);
+  border:1px solid rgba(124,58,237,.25);
+  border-radius:12px;color:#f0e6ff;font-size:.9rem;
+  outline:none;transition:all .2s;
+  -webkit-appearance:none;appearance:none;
+  min-height:48px;font-family:inherit;
+}
+.t-select{ cursor:pointer; }
+.t-select option{ background:#1e1040;color:#f0e6ff; }
+.t-select:focus,.t-input:focus{
+  border-color:#7c3aed;
+  box-shadow:0 0 0 3px rgba(124,58,237,.2);
+  background:rgba(124,58,237,.15);
+}
+.t-select:hover,.t-input:hover{
+  border-color:rgba(124,58,237,.45);
+}
+
+/* 时辰选择（可选） */
+.t-optional-label{
+  font-size:.74rem;color:#6d5a8a;margin-top:6px;text-align:center;
+}
+
+/* 神秘loading */
+.t-loading{
+  display:none;text-align:center;padding:40px 20px;
+}
+.t-loading-orb{
+  width:80px;height:80px;margin:0 auto 20px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#7c3aed,#c026d3);
+  animation:orbPulse 1.5s ease-in-out infinite;
+  box-shadow:0 0 40px rgba(124,58,237,.6),0 0 80px rgba(192,38,211,.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:2rem;
+}
+@keyframes orbPulse{
+  0%,100%{transform:scale(1);box-shadow:0 0 40px rgba(124,58,237,.6),0 0 80px rgba(192,38,211,.3)}
+  50%{transform:scale(1.12);box-shadow:0 0 60px rgba(124,58,237,.8),0 0 120px rgba(192,38,211,.5)}
+}
+.t-loading-text{
+  font-size:.9rem;color:#c4b5fd;line-height:2;
+}
+.t-loading-dots::after{
+  content:'';animation:ldots 1.4s infinite;
+}
+@keyframes ldots{
+  0%{content:''}25%{content:'.'}50%{content:'..'}75%,100%{content:'...'}
+}
+
+/* =============================================
+   结果页
+============================================= */
+#result-screen{ display:none; }
+
+/* 牌面大展示 */
+.tarot-card-display{
+  text-align:center;padding:8px 0 20px;
+}
+.tarot-card-frame{
+  display:inline-block;
+  position:relative;
+  margin:0 auto 20px;
+  animation:cardReveal .6s cubic-bezier(.34,1.2,.64,1) both;
+}
+@keyframes cardReveal{
+  from{opacity:0;transform:scale(.8) translateY(20px) rotateY(30deg)}
+  to{opacity:1;transform:scale(1) translateY(0) rotateY(0)}
+}
+.tarot-card-inner{
+  width:160px;
+  aspect-ratio:2/3.5;
+  border-radius:16px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;
+  padding:16px 12px;
+  position:relative;overflow:hidden;
+  border:2px solid rgba(255,255,255,.15);
+  box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 40px var(--card-glow,rgba(124,58,237,.4));
+}
+.tarot-card-inner::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.08),transparent 50%,rgba(255,255,255,.03));
+  border-radius:14px;
+}
+.card-ornament-top,.card-ornament-bot{
+  font-size:.6rem;color:rgba(255,255,255,.4);letter-spacing:3px;
+}
+.tarot-big-emoji{ font-size:3.2rem;filter:drop-shadow(0 0 12px var(--card-glow,rgba(124,58,237,.6))); }
+.tarot-roman{ font-size:.75rem;color:rgba(255,255,255,.6);letter-spacing:2px;font-weight:600; }
+.tarot-card-name{
+  font-size:.88rem;color:#fff;font-weight:700;
+  letter-spacing:1px;text-align:center;line-height:1.3;
+}
+/* 光晕效果 */
+.tarot-card-frame::after{
+  content:'';
+  position:absolute;inset:-8px;border-radius:20px;
+  background:radial-gradient(circle,var(--card-glow,rgba(124,58,237,.3)),transparent 70%);
+  animation:cardGlow 2s ease-in-out infinite alternate;
+  z-index:-1;pointer-events:none;
+}
+@keyframes cardGlow{
+  from{opacity:.6;transform:scale(1)}
+  to{opacity:1;transform:scale(1.05)}
+}
+
+.tarot-num-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(124,58,237,.2);border:1px solid rgba(124,58,237,.4);
+  color:#c4b5fd;font-size:.72rem;padding:4px 14px;border-radius:20px;
+  font-weight:600;letter-spacing:1px;margin-bottom:10px;
+}
+.tarot-main-name{
+  font-size:1.8rem;font-weight:800;color:#f0e6ff;margin-bottom:6px;
+  text-shadow:0 0 20px rgba(192,38,211,.5);
+}
+.tarot-main-tagline{
+  font-size:.86rem;color:var(--tl);margin-bottom:16px;letter-spacing:.5px;
+}
+
+/* 人格标签 */
+.t-tags{
+  display:flex;flex-wrap:wrap;gap:8px;
+  justify-content:center;margin:14px 0;
+}
+.t-tag{
+  padding:7px 14px;border-radius:24px;
+  font-size:.79rem;font-weight:700;color:#fff;
+  letter-spacing:.5px;
+  animation:tagPop .4s cubic-bezier(.34,1.4,.64,1) both;
+}
+.t-tag:nth-child(2){animation-delay:.07s}
+.t-tag:nth-child(3){animation-delay:.14s}
+.t-tag:nth-child(4){animation-delay:.21s}
+@keyframes tagPop{from{transform:scale(.7) translateY(8px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+
+.t-divider{
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(124,58,237,.3),transparent);
+  margin:18px 0;
+}
+
+/* 核心描述 */
+.t-desc{
+  background:rgba(124,58,237,.08);
+  border-radius:14px;padding:14px 16px;text-align:left;
+  font-size:.87rem;color:var(--tm);line-height:1.9;
+  border-left:3px solid #7c3aed;
+}
+
+/* 三维度卡片 */
+.t-dims{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+  margin:16px 0;
+}
+.t-dim-card{
+  background:rgba(124,58,237,.1);
+  border:1px solid rgba(124,58,237,.2);
+  border-radius:14px;padding:14px 10px;text-align:center;
+}
+.t-dim-icon{ font-size:1.4rem;margin-bottom:6px;display:block; }
+.t-dim-label{ font-size:.68rem;color:var(--tl);margin-bottom:6px;font-weight:500; }
+.t-dim-stars{ font-size:.8rem;letter-spacing:1px; }
+.t-dim-word{ font-size:.78rem;color:#c4b5fd;font-weight:600;margin-top:4px; }
+
+/* 关键词 */
+.t-keywords{
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:center;
+  margin:14px 0;
+}
+.t-kw{
+  padding:6px 14px;border-radius:20px;font-size:.78rem;font-weight:500;
+  background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.25);
+  color:#c4b5fd;
+}
+
+/* 生命数字 */
+.t-lifenum-row{
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  padding:16px;background:rgba(192,38,211,.08);
+  border-radius:14px;border:1px solid rgba(192,38,211,.2);margin:14px 0;
+}
+.t-lifenum-big{
+  font-size:2.6rem;font-weight:800;color:#e879f9;
+  text-shadow:0 0 20px rgba(192,38,211,.5);line-height:1;
+}
+.t-lifenum-desc{ text-align:left; }
+.t-lifenum-title{ font-size:.82rem;color:var(--tl);margin-bottom:3px; }
+.t-lifenum-meaning{ font-size:.9rem;color:#e9d5ff;font-weight:600; }
+
+/* Kimi 命书区 */
+.t-kimi-card{
+  background:rgba(255,255,255,.03);
+  backdrop-filter:blur(14px);
+  border-radius:22px;padding:22px;
+  border:1px solid rgba(124,58,237,.2);
+  box-shadow:0 4px 24px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.05);
+  margin-bottom:16px;
+}
+.t-kimi-hd{
+  display:flex;align-items:center;gap:10px;margin-bottom:14px;
+}
+.t-kimi-dot{
+  width:10px;height:10px;border-radius:50%;
+  background:linear-gradient(135deg,#7c3aed,#c026d3);flex-shrink:0;
+  box-shadow:0 0 8px rgba(192,38,211,.6);
+}
+.t-kimi-title{ font-size:1rem;color:#e9d5ff;font-weight:700; }
+
+#t-kimi-analysis{
+  font-size:.88rem;color:var(--tm);line-height:2.1;
+  white-space:pre-line;min-height:100px;
+}
+
+/* 骨架屏 */
+.t-skeleton{ display:flex;flex-direction:column;gap:10px;padding:4px 0; }
+.t-skel-line{
+  height:13px;border-radius:7px;
+  background:linear-gradient(90deg,rgba(124,58,237,.1) 25%,rgba(124,58,237,.22) 50%,rgba(124,58,237,.1) 75%);
+  background-size:200% 100%;
+  animation:tSkelShimmer 1.5s ease infinite;
+}
+@keyframes tSkelShimmer{ 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+/* 分享区 */
+.t-share-card{
+  background:linear-gradient(135deg,rgba(124,58,237,.1),rgba(192,38,211,.08));
+  border:1px dashed rgba(124,58,237,.3);
+  border-radius:20px;padding:20px;text-align:center;margin-bottom:16px;
+}
+.t-share-title{ font-size:1.02rem;color:#c4b5fd;font-weight:700;margin-bottom:5px; }
+.t-share-sub{ font-size:.82rem;color:var(--tl);margin-bottom:16px;line-height:1.6; }
+.t-share-preview{
+  background:rgba(0,0,0,.3);border-radius:14px;
+  padding:14px 16px;margin-bottom:14px;
+  font-size:.84rem;color:#e9d5ff;line-height:1.8;text-align:left;
+  border:1px solid rgba(124,58,237,.2);
+}
+.copy-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:11px 24px;
+  background:linear-gradient(135deg,#7c3aed,#c026d3);
+  color:#fff;border:none;border-radius:14px;font-size:.88rem;font-weight:600;
+  cursor:pointer;transition:all .2s;
+  box-shadow:0 5px 18px rgba(124,58,237,.35);
+  letter-spacing:.5px;
+}
+.copy-btn:hover{ transform:translateY(-2px);filter:brightness(1.08); }
+.copy-btn.copied{
+  background:linear-gradient(135deg,#10b981,#34d399);
+  box-shadow:0 5px 18px rgba(16,185,129,.3);
+}
+
+/* 其他测试 */
+.t-other-grid{
+  display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px;
+}
+.t-other-btn{
+  text-decoration:none;font-size:.8rem;color:#c4b5fd;
+  background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.2);
+  padding:8px 14px;border-radius:14px;transition:all .2s;font-weight:500;
+  min-height:40px;display:inline-flex;align-items:center;
+}
+.t-other-btn:hover{ background:rgba(124,58,237,.22);color:#e9d5ff; }
+
+.btn-t-retry{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  width:100%;padding:13px;
+  background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.25);
+  border-radius:16px;color:#c4b5fd;font-size:.86rem;
+  cursor:pointer;transition:all .2s;margin-bottom:16px;
+  font-weight:500;
+}
+.btn-t-retry:hover{ background:rgba(124,58,237,.18); }
+
+/* 移动端 */
+@media(max-width:480px){
+  .t-card{ padding:20px 16px; }
+  .t-dims{ gap:8px; }
+  .t-dim-card{ padding:12px 8px; }
+  .t-dim-icon{ font-size:1.2rem; }
+  .tarot-card-inner{ width:140px; }
+  .tarot-main-name{ font-size:1.55rem; }
+}
+</style>
+<script src="quiz-engine.js" defer></script>
+</head>
+<body class="tarot-page">
+<div id="particles-bg" aria-hidden="true"></div>
+<div class="stars-bg" id="stars-bg" aria-hidden="true"></div>
+
+<nav>
+  <a href="index.html" class="nav-back" aria-label="返回测试首页">← 首页</a>
+  <div class="nav-title" role="heading" aria-level="1">命盘原型牌</div>
+</nav>
+
+<div class="wrap">
+
+  <!-- ====== 开始页 ====== -->
+  <div id="start-screen">
+    <div class="t-hero">
+      <div class="t-eyebrow" aria-hidden="true">✦ 塔罗原型 · 命盘测算 ✦</div>
+      <span class="t-main-icon" role="img" aria-label="水晶球">🔮</span>
+      <h1 class="t-title">你的命盘原型牌</h1>
+      <p class="t-sub">输入你的生日<br>22张大阿卡纳，哪一张是你的命盘原型<br>探索藏在出生日期里的你</p>
+    </div>
+    <div class="t-card">
+      <div class="t-feats">
+        <div class="t-feat"><span class="t-feat-icon" aria-hidden="true">🃏</span><span>基于塔罗22张大阿卡纳精准映射</span></div>
+        <div class="t-feat"><span class="t-feat-icon" aria-hidden="true">🔢</span><span>生命数字 × 塔罗原型双重解读</span></div>
+        <div class="t-feat"><span class="t-feat-icon" aria-hidden="true">✨</span><span>专属命书：感情 · 事业 · 当下能量</span></div>
+      </div>
+      <button class="btn-t-primary" id="start-btn" aria-label="开始测算命盘原型牌">
+        <span aria-hidden="true">🔮</span><span>开始测算</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ====== 输入页 ====== -->
+  <div id="input-screen">
+    <div class="t-card">
+      <div class="t-form-title">✦ 输入你的生辰信息 ✦</div>
+
+      <!-- 出生年 -->
+      <div class="t-form-row">
+        <label class="t-label" for="birth-year">出生年份 <span>*</span></label>
+        <input type="number" class="t-input" id="birth-year"
+               placeholder="例如 1998" min="1920" max="2010"
+               aria-label="输入出生年份" autocomplete="bday-year">
+      </div>
+
+      <!-- 出生月日 -->
+      <div class="t-form-row">
+        <label class="t-label">出生月份 + 日期 <span>*</span></label>
+        <div class="t-input-group">
+          <select class="t-select" id="birth-month" aria-label="选择出生月份">
+            <option value="">月份</option>
+            <option value="1">1月</option><option value="2">2月</option>
+            <option value="3">3月</option><option value="4">4月</option>
+            <option value="5">5月</option><option value="6">6月</option>
+            <option value="7">7月</option><option value="8">8月</option>
+            <option value="9">9月</option><option value="10">10月</option>
+            <option value="11">11月</option><option value="12">12月</option>
+          </select>
+          <select class="t-select" id="birth-day" aria-label="选择出生日期">
+            <option value="">日期</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 时辰（可选） -->
+      <div class="t-form-row">
+        <label class="t-label" for="birth-hour">出生时辰 <span style="color:#6d5a8a;font-size:.72rem">（可选，不确定可跳过）</span></label>
+        <select class="t-select" id="birth-hour" aria-label="选择出生时辰（可选）">
+          <option value="">不确定 / 跳过</option>
+          <option value="0">子时 23:00-01:00</option>
+          <option value="1">丑时 01:00-03:00</option>
+          <option value="2">寅时 03:00-05:00</option>
+          <option value="3">卯时 05:00-07:00</option>
+          <option value="4">辰时 07:00-09:00</option>
+          <option value="5">巳时 09:00-11:00</option>
+          <option value="6">午时 11:00-13:00</option>
+          <option value="7">未时 13:00-15:00</option>
+          <option value="8">申时 15:00-17:00</option>
+          <option value="9">酉时 17:00-19:00</option>
+          <option value="10">戌时 19:00-21:00</option>
+          <option value="11">亥时 21:00-23:00</option>
+        </select>
+        <div class="t-optional-label">时辰会让结果更精准，但不填也可以测算</div>
+      </div>
+
+      <div id="input-error" style="display:none;color:#f87171;font-size:.82rem;margin-bottom:12px;text-align:center;padding:8px;background:rgba(248,113,113,.1);border-radius:10px">
+        请填写完整的出生年、月、日 ✨
+      </div>
+
+      <button class="btn-t-primary" id="calc-btn" aria-label="开始测算我的命盘原型牌">
+        <span aria-hidden="true">✨</span><span>测算我的原型牌</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ====== 神秘loading ====== -->
+  <div id="loading-screen" class="t-loading">
+    <div class="t-loading-orb" aria-hidden="true">🔮</div>
+    <div class="t-loading-text" aria-live="polite">
+      <div id="loading-msg">正在推演你的命盘<span class="t-loading-dots"></span></div>
+      <div style="font-size:.78rem;color:#6d5a8a;margin-top:8px">天地玄黄，宇宙洪荒</div>
+    </div>
+  </div>
+
+  <!-- ====== 结果页 ====== -->
+  <div id="result-screen">
+
+    <!-- 命盘原型牌大展示 -->
+    <div class="t-card" style="padding-top:32px">
+      <div class="tarot-card-display">
+        <!-- 生命数字徽章 -->
+        <div class="tarot-num-badge" id="life-num-badge" aria-label="生命数字">
+          <span aria-hidden="true">🔢</span> 生命数字 <span id="life-num-display">—</span>
+        </div>
+
+        <!-- 牌面 -->
+        <div class="tarot-card-frame">
+          <div class="tarot-card-inner" id="tarot-card-inner">
+            <div class="card-ornament-top" aria-hidden="true">✦ ✦ ✦</div>
+            <span class="tarot-big-emoji" id="tarot-big-emoji" role="img">🌟</span>
+            <div class="tarot-roman" id="tarot-roman" aria-hidden="true">—</div>
+            <div class="tarot-card-name" id="tarot-card-name">—</div>
+            <div class="card-ornament-bot" aria-hidden="true">✦ ✦ ✦</div>
+          </div>
+        </div>
+
+        <div class="tarot-main-name" id="tarot-main-name" role="heading" aria-level="2">—</div>
+        <div class="tarot-main-tagline" id="tarot-main-tagline">—</div>
+      </div>
+
+      <!-- 人格标签 -->
+      <div class="t-tags" id="t-tag-list" role="list" aria-label="命盘人格标签"></div>
+
+      <div class="t-divider" aria-hidden="true"></div>
+
+      <!-- 核心描述 -->
+      <div class="t-desc" id="t-desc"></div>
+
+      <!-- 生命数字含义 -->
+      <div class="t-lifenum-row" id="t-lifenum-row">
+        <div class="t-lifenum-big" id="t-lifenum-big" aria-label="你的生命数字">—</div>
+        <div class="t-lifenum-desc">
+          <div class="t-lifenum-title">你的生命数字</div>
+          <div class="t-lifenum-meaning" id="t-lifenum-meaning">—</div>
+        </div>
+      </div>
+
+      <!-- 关键词 -->
+      <div class="t-keywords" id="t-keywords" role="list" aria-label="命盘关键词"></div>
+
+      <div class="t-divider" aria-hidden="true"></div>
+
+      <!-- 三维度 -->
+      <div class="t-dims" id="t-dims" role="list" aria-label="命盘三维度能量"></div>
+    </div>
+
+    <!-- Kimi 命书 -->
+    <div class="t-kimi-card">
+      <div class="t-kimi-hd">
+        <div class="t-kimi-dot" aria-hidden="true"></div>
+        <span class="t-kimi-title">✦ 你的专属命书 ✦</span>
+      </div>
+      <div id="t-kimi-analysis" aria-live="polite" aria-label="专属命书内容">
+        <div class="t-skeleton" aria-hidden="true">
+          <div class="t-skel-line" style="width:92%"></div>
+          <div class="t-skel-line" style="width:78%"></div>
+          <div class="t-skel-line" style="width:86%"></div>
+          <div class="t-skel-line" style="width:65%"></div>
+          <div class="t-skel-line" style="width:80%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 分享区 -->
+    <div class="t-share-card">
+      <div class="t-share-title">分享你的命盘原型 🔮</div>
+      <div class="t-share-sub">看看你的朋友是哪张牌，命运相合还是相冲？</div>
+      <div class="t-share-preview" id="share-preview" aria-label="分享文案预览"></div>
+      <button class="copy-btn" id="copy-btn" onclick="copyShare()" aria-label="复制分享文案">
+        <span aria-hidden="true">📋</span> 复制去分享
+      </button>
+    </div>
+
+    <!-- 其他测试 -->
+    <div class="t-card" style="text-align:center">
+      <div style="font-size:1rem;font-weight:700;color:#c4b5fd;margin-bottom:5px">还想测测别的？</div>
+      <div style="font-size:.82rem;color:var(--tl);margin-bottom:14px">每个测试都能帮你更了解自己</div>
+      <div class="t-other-grid" role="list">
+        <a href="love-brain.html" class="t-other-btn" role="listitem">💔 恋爱脑</a>
+        <a href="scumbag.html"    class="t-other-btn" role="listitem">😈 识渣</a>
+        <a href="eq.html"         class="t-other-btn" role="listitem">🧠 情商</a>
+        <a href="money.html"      class="t-other-btn" role="listitem">💰 赚钱力</a>
+        <a href="city.html"       class="t-other-btn" role="listitem">🌆 天选之城</a>
+        <a href="beauty.html"     class="t-other-btn" role="listitem">😍 颜值</a>
+      </div>
+    </div>
+
+    <button class="btn-t-retry" onclick="tarotRetry()" aria-label="重新测算">
+      <span aria-hidden="true">↺</span> 重新测算
+    </button>
+  </div>
+
+  <div class="footer" role="contentinfo" style="color:#4a3570">
+    🔮 超准测试合集 · 探索命运，认识自己
+  </div>
+</div>
+
+<script>
+// =============================================
+//  塔罗原型测试 — 完整逻辑
+// =============================================
+
+// 让引擎只创建粒子
+window.QUIZ_CONFIG = {
+  name: '塔罗原型测试',
+  _beautyMode: true,
+  particles: ['🔮','⭐','✨','🌙','💫','🌟'],
+};
+
+// ── 22张大阿卡纳完整配置 ──
+var TAROT_ARCANA = {
+  1:  {
+    roman:'I', emoji:'🪄', name:'魔术师', enName:'THE MAGICIAN',
+    tagline:'你是那个能把想法变成现实的人',
+    desc:'你天生拥有把意念转化为行动的能力。魔术师代表着意志力、创造力和主动性。你不会等待机会，你创造机会。你的能量感染力极强，但要注意，这份力量用来创造还是消耗，结果截然不同。',
+    tags:['🪄 意志创造者','⚡ 行动力超强','💡 点石成金型','🌀 能量核心人格'],
+    tagColors:['#7c3aed','#c026d3','#6366f1','#a855f7'],
+    keywords:['意志','创造','主动','转化','技艺'],
+    love:'★★★★☆', career:'★★★★★', energy:'★★★★★',
+    lovWord:'主动型', careerWord:'开创者', energyWord:'满格',
+    cardBg:'linear-gradient(135deg,#1e1040,#3b1f7a)',
+    cardGlow:'rgba(124,58,237,.5)',
+    lifeNum:1,
+  },
+  2:  {
+    roman:'II', emoji:'🌙', name:'女祭司', enName:'THE HIGH PRIESTESS',
+    tagline:'你的直觉从不骗你，只是你有时不敢信',
+    desc:'女祭司代表神秘的直觉与内在智慧。你有一种常人没有的感知力，能感受到别人说不出口的情绪，看见表象背后的真相。你不轻易表达，但你几乎什么都知道。你的内心深处有一座花园，只有你自己能进。',
+    tags:['🌙 神秘直觉者','🔮 看穿人心型','🤫 深藏不露','🌊 情感深海系'],
+    tagColors:['#1d4ed8','#7c3aed','#0f766e','#4338ca'],
+    keywords:['直觉','神秘','智慧','内敛','洞察'],
+    love:'★★★☆☆', career:'★★★★☆', energy:'★★★☆☆',
+    lovWord:'深情内敛', careerWord:'洞察者', energyWord:'蓄势中',
+    cardBg:'linear-gradient(135deg,#0f172a,#1e1b4b)',
+    cardGlow:'rgba(99,102,241,.5)',
+    lifeNum:2,
+  },
+  3:  {
+    roman:'III', emoji:'🌸', name:'女皇', enName:'THE EMPRESS',
+    tagline:'你的存在本身就是一种丰盛',
+    desc:'女皇是生命力、感官享受和丰盛的象征。你天生对美有敏锐的感知，你热爱生活、滋养他人，你的身边总是充满温暖。你懂得享受当下，也懂得给予。但要记住，先滋养自己，才能滋养世界。',
+    tags:['🌸 丰盛能量体','💕 天生治愈系','🍃 感官享乐派','👑 生活美学家'],
+    tagColors:['#be185d','#a855f7','#15803d','#d97706'],
+    keywords:['丰盛','感官','创造','滋养','美感'],
+    love:'★★★★★', career:'★★★☆☆', energy:'★★★★☆',
+    lovWord:'滋养型', careerWord:'创造者', energyWord:'生机勃勃',
+    cardBg:'linear-gradient(135deg,#14532d,#15803d)',
+    cardGlow:'rgba(21,128,61,.5)',
+    lifeNum:3,
+  },
+  4:  {
+    roman:'IV', emoji:'🏛️', name:'皇帝', enName:'THE EMPEROR',
+    tagline:'你天生就是掌控全局的那个人',
+    desc:'皇帝代表权威、结构和掌控力。你有强烈的责任感和领导欲，你擅长建立秩序、制定规则。在群体中你往往是最稳定的那根柱子。但偶尔放下控制，允许混乱，也是一种智慧。',
+    tags:['🏛️ 天生领导者','📐 秩序构建型','🦁 权威人格','🛡️ 保护者本色'],
+    tagColors:['#b45309','#7c3aed','#dc2626','#0f766e'],
+    keywords:['权威','秩序','保护','稳定','掌控'],
+    love:'★★★☆☆', career:'★★★★★', energy:'★★★★☆',
+    lovWord:'保护型', careerWord:'领导者', energyWord:'雷厉风行',
+    cardBg:'linear-gradient(135deg,#431407,#7c2d12)',
+    cardGlow:'rgba(194,65,12,.5)',
+    lifeNum:4,
+  },
+  5:  {
+    roman:'V', emoji:'🎓', name:'教皇', enName:'THE HIEROPHANT',
+    tagline:'你是智慧的传递者，也是传统的守护人',
+    desc:'教皇代表智慧传承、精神引导与道德原则。你重视经验，相信积累的力量，你的建议往往让人受益。你是连接过去和未来的桥梁，但也要允许自己突破框架，走出一条新路。',
+    tags:['🎓 智慧传递者','📜 传统守护人','🕊️ 精神引导型','🌿 厚积薄发型'],
+    tagColors:['#b45309','#1d4ed8','#15803d','#7c3aed'],
+    keywords:['传承','智慧','精神','规则','引导'],
+    love:'★★★☆☆', career:'★★★★☆', energy:'★★★☆☆',
+    lovWord:'稳定型', careerWord:'导师型', energyWord:'沉稳笃定',
+    cardBg:'linear-gradient(135deg,#1e3a5f,#1d4ed8)',
+    cardGlow:'rgba(29,78,216,.5)',
+    lifeNum:5,
+  },
+  6:  {
+    roman:'VI', emoji:'💕', name:'恋人', enName:'THE LOVERS',
+    tagline:'你的灵魂深处一直在寻找真正的连接',
+    desc:'恋人牌不只是爱情，而是关于选择与连接。你对关系有极高的感知力，你渴望真实的灵魂共鸣，不接受将就。你重视价值观的对齐，一旦找到同频的人，你的付出和爱会像潮水一样涌来。',
+    tags:['💕 灵魂连接者','🌹 真爱至上型','⚖️ 价值观优先','🦋 关系美学家'],
+    tagColors:['#be185d','#dc2626','#a855f7','#c026d3'],
+    keywords:['连接','选择','爱','真实','灵魂'],
+    love:'★★★★★', career:'★★★☆☆', energy:'★★★★☆',
+    lovWord:'全情投入', careerWord:'合作型', energyWord:'心动满满',
+    cardBg:'linear-gradient(135deg,#500724,#9f1239)',
+    cardGlow:'rgba(190,24,93,.55)',
+    lifeNum:6,
+  },
+  7:  {
+    roman:'VII', emoji:'⚡', name:'战车', enName:'THE CHARIOT',
+    tagline:'你生来就是要突破一切障碍的',
+    desc:'战车代表意志力、胜利与掌控方向的能力。你有着强烈的进取心，面对挑战不退缩，甚至越挫越勇。你的人生信条是：没有什么能拦住我。但要记住，方向比速度更重要。',
+    tags:['⚡ 强悍意志型','🏆 必胜人格','🚀 冲劲十足','🔥 逆境成长系'],
+    tagColors:['#b45309','#dc2626','#7c3aed','#0f766e'],
+    keywords:['胜利','意志','前进','掌控','突破'],
+    love:'★★★☆☆', career:'★★★★★', energy:'★★★★★',
+    lovWord:'主动追求', careerWord:'冲劲型', energyWord:'势不可挡',
+    cardBg:'linear-gradient(135deg,#1c1917,#44403c)',
+    cardGlow:'rgba(234,179,8,.45)',
+    lifeNum:7,
+  },
+  8:  {
+    roman:'VIII', emoji:'🦁', name:'力量', enName:'STRENGTH',
+    tagline:'你的温柔才是你最大的力量',
+    desc:'力量牌代表的不是蛮力，而是用温柔驯服狂野的内在力量。你有一种让人折服的稳定感，你不轻易爆发，但你的坚持往往最终赢得一切。你的耐心和内心的力量，远比你自己意识到的更强大。',
+    tags:['🦁 温柔力量型','🌊 内心稳定系','💪 韧性超强','🌸 柔而有力'],
+    tagColors:['#b45309','#be185d','#15803d','#7c3aed'],
+    keywords:['力量','韧性','温柔','耐心','稳定'],
+    love:'★★★★☆', career:'★★★★☆', energy:'★★★★☆',
+    lovWord:'温柔坚定', careerWord:'持久型', energyWord:'稳如磐石',
+    cardBg:'linear-gradient(135deg,#451a03,#92400e)',
+    cardGlow:'rgba(180,83,9,.5)',
+    lifeNum:8,
+  },
+  9:  {
+    roman:'IX', emoji:'🏮', name:'隐者', enName:'THE HERMIT',
+    tagline:'你需要独处，因为你在独处里找到真相',
+    desc:'隐者代表内省、智慧和独立思考。你享受独处，在孤独中汲取能量而非消耗。你有深刻的自我认知，你不随波逐流，你在静默中思考，然后做出让所有人惊讶的决定。',
+    tags:['🏮 深度内省型','🌙 独处充电系','🧘 独立思考者','📚 静水流深型'],
+    tagColors:['#374151','#1d4ed8','#0f766e','#7c3aed'],
+    keywords:['内省','智慧','独处','探寻','孤独'],
+    love:'★★☆☆☆', career:'★★★★☆', energy:'★★★☆☆',
+    lovWord:'需要空间', careerWord:'专注型', energyWord:'蓄能中',
+    cardBg:'linear-gradient(135deg,#0c0a09,#1c1917)',
+    cardGlow:'rgba(161,161,170,.35)',
+    lifeNum:9,
+  },
+  10: {
+    roman:'X', emoji:'🎡', name:'命运之轮', enName:'WHEEL OF FORTUNE',
+    tagline:'你的人生是一场精彩的轮回，每个转折都有意义',
+    desc:'命运之轮代表变化、周期与命运的流动。你的人生起伏往往比别人更大，但你也有别人没有的幸运眷顾。你学会了在变化中保持核心，在低谷时看见曙光，在高峰时保持清醒。',
+    tags:['🎡 命运弄人型','🌀 戏剧人生系','🍀 幸运儿本质','🌊 随机应变者'],
+    tagColors:['#b45309','#7c3aed','#15803d','#1d4ed8'],
+    keywords:['命运','转折','机遇','循环','变化'],
+    love:'★★★★☆', career:'★★★★☆', energy:'★★★★☆',
+    lovWord:'缘分奇妙', careerWord:'机遇型', energyWord:'风水轮流',
+    cardBg:'linear-gradient(135deg,#14532d,#1d4ed8)',
+    cardGlow:'rgba(21,128,61,.45)',
+    lifeNum:10,
+  },
+  11: {
+    roman:'XI', emoji:'⚖️', name:'正义', enName:'JUSTICE',
+    tagline:'你的内心有一把最精准的天平',
+    desc:'正义代表公正、真相与因果。你有强烈的是非观，你无法容忍不公平，你的直觉能快速判断什么是对的什么是错的。你的世界观清晰而有原则，这让你成为别人信任的人。',
+    tags:['⚖️ 原则至上型','🔍 真相追寻者','🌿 公正守护系','💎 内心清明型'],
+    tagColors:['#1d4ed8','#7c3aed','#15803d','#374151'],
+    keywords:['公正','真相','原则','清明','因果'],
+    love:'★★★☆☆', career:'★★★★★', energy:'★★★★☆',
+    lovWord:'原则清晰', careerWord:'公正型', energyWord:'坦荡清明',
+    cardBg:'linear-gradient(135deg,#1e3a5f,#1e1b4b)',
+    cardGlow:'rgba(29,78,216,.5)',
+    lifeNum:11,
+  },
+  12: {
+    roman:'XII', emoji:'🙃', name:'倒吊人', enName:'THE HANGED MAN',
+    tagline:'你愿意暂停，因为你知道暂停是为了更好地出发',
+    desc:'倒吊人代表暂停、臣服与换个角度看世界。你有时会主动从人群中抽离，去消化和思考。你不怕慢，你知道有些事急不得。这种愿意"等待时机"的智慧，往往让你在关键时刻出人意料。',
+    tags:['🙃 换角度思考','⏸️ 暂停智慧型','🌊 臣服流动系','🎭 反常规人格'],
+    tagColors:['#0f766e','#1d4ed8','#7c3aed','#374151'],
+    keywords:['暂停','臣服','视角','等待','洞见'],
+    love:'★★★☆☆', career:'★★★☆☆', energy:'★★☆☆☆',
+    lovWord:'慢热深情', careerWord:'蓄势型', energyWord:'蛰伏等待',
+    cardBg:'linear-gradient(135deg,#042f2e,#134e4a)',
+    cardGlow:'rgba(15,118,110,.5)',
+    lifeNum:12,
+  },
+  13: {
+    roman:'XIII', emoji:'🦋', name:'死神', enName:'DEATH',
+    tagline:'你不怕结束，因为你知道每个结束都是新生的门',
+    desc:'死神牌代表的不是死亡，而是转化与蜕变。你的人生经历过深刻的转折，这些"结束"让你焕然一新。你不执着于过去，你清楚哪些该放下。这种蜕变的能力，让你的每个阶段都活得比上一个更真实。',
+    tags:['🦋 蜕变进化型','🌙 凤凰涅槃系','🌊 放下高手','🔄 转化专家型'],
+    tagColors:['#374151','#7c3aed','#1d4ed8','#0f766e'],
+    keywords:['蜕变','转化','放下','新生','结束'],
+    love:'★★★☆☆', career:'★★★★☆', energy:'★★★★☆',
+    lovWord:'认清再爱', careerWord:'转型达人', energyWord:'破茧而出',
+    cardBg:'linear-gradient(135deg,#0c0a09,#1c1917)',
+    cardGlow:'rgba(124,58,237,.4)',
+    lifeNum:13,
+  },
+  14: {
+    roman:'XIV', emoji:'🌊', name:'节制', enName:'TEMPERANCE',
+    tagline:'你懂得平衡，这是最难得的一种天赋',
+    desc:'节制代表平衡、调和与耐心。你有一种天然的"中庸智慧"，能在极端中找到平衡点。你不偏激，你能整合不同的观点和能量。这种平衡感让你在复杂关系和压力中保持清醒。',
+    tags:['🌊 平衡调和型','🕊️ 中庸智慧系','🌈 整合高手','🌿 温水长流型'],
+    tagColors:['#0f766e','#1d4ed8','#7c3aed','#15803d'],
+    keywords:['平衡','调和','耐心','整合','流动'],
+    love:'★★★★☆', career:'★★★★☆', energy:'★★★☆☆',
+    lovWord:'温柔稳定', careerWord:'协调者', energyWord:'细水长流',
+    cardBg:'linear-gradient(135deg,#0c4a6e,#075985)',
+    cardGlow:'rgba(15,118,110,.5)',
+    lifeNum:14,
+  },
+  15: {
+    roman:'XV', emoji:'🔗', name:'恶魔', enName:'THE DEVIL',
+    tagline:'你清楚自己的执念，这本身就是自由的开始',
+    desc:'恶魔牌代表束缚、执念与阴影面。你有时会被某种欲望或惯性困住，但你也最了解自己的暗面。认识自己的"恶魔"，才能真正驾驭它。你的欲望本身不是问题，问题是谁在掌控谁。',
+    tags:['🔗 洞察暗面型','💣 执念觉察系','🌑 阴影整合者','⚡ 欲望觉醒型'],
+    tagColors:['#374151','#7c3aed','#dc2626','#c026d3'],
+    keywords:['束缚','执念','阴影','觉察','欲望'],
+    love:'★★★★☆', career:'★★★☆☆', energy:'★★★☆☆',
+    lovWord:'强烈执着', careerWord:'欲望驱动', energyWord:'暗流涌动',
+    cardBg:'linear-gradient(135deg,#1c0533,#2d1b69)',
+    cardGlow:'rgba(124,58,237,.5)',
+    lifeNum:15,
+  },
+  16: {
+    roman:'XVI', emoji:'⚡', name:'塔', enName:'THE TOWER',
+    tagline:'你的人生里总有闪电，但雷击之后你比谁都清醒',
+    desc:'塔牌代表突然的破局、震动与崩塌。你的人生可能经历过突如其来的变化，这些震动看似是灾难，却往往是旧有结构必要的崩塌。你在这些变故中学会了真正的坚韧——不是不倒，而是倒了还能站起来。',
+    tags:['⚡ 破局者本色','🌩️ 雷电人生系','🏚️ 重建大师型','💪 强韧抗压型'],
+    tagColors:['#dc2626','#b45309','#7c3aed','#374151'],
+    keywords:['破局','震动','重建','韧性','清醒'],
+    love:'★★★☆☆', career:'★★★★☆', energy:'★★★★☆',
+    lovWord:'破旧立新', careerWord:'破局者', energyWord:'重建期',
+    cardBg:'linear-gradient(135deg,#1c0a00,#431407)',
+    cardGlow:'rgba(220,38,38,.5)',
+    lifeNum:16,
+  },
+  17: {
+    roman:'XVII', emoji:'⭐', name:'星星', enName:'THE STAR',
+    tagline:'你是那种让别人觉得"有你在就有希望"的人',
+    desc:'星星牌代表希望、治愈与光。你有一种天然的感召力，你的存在让别人感到被看见、被温暖。即使你自己有时也迷茫，但你发出的光从未灭过。你是众多人心里那颗指引方向的星。',
+    tags:['⭐ 希望之光型','💫 治愈系本命','🌠 被星光眷顾','🕊️ 感召力超强'],
+    tagColors:['#1d4ed8','#7c3aed','#0f766e','#be185d'],
+    keywords:['希望','治愈','光芒','感召','治愈'],
+    love:'★★★★★', career:'★★★★☆', energy:'★★★★★',
+    lovWord:'治愈型爱人', careerWord:'感召者', energyWord:'星光熠熠',
+    cardBg:'linear-gradient(135deg,#0c0e27,#1e1b4b)',
+    cardGlow:'rgba(99,102,241,.55)',
+    lifeNum:17,
+  },
+  18: {
+    roman:'XVIII', emoji:'🌕', name:'月亮', enName:'THE MOON',
+    tagline:'你的世界比别人多一个维度，叫做直觉',
+    desc:'月亮代表潜意识、幻觉与深层情感。你对看不见的东西有强烈的感知，你的梦境、预感经常成真。你活在表面世界和内心世界的交界处，这让你敏感而深刻。但记得定期回到现实，检视哪些是恐惧的幻觉。',
+    tags:['🌕 直觉超强型','🌊 深层感知系','🔮 预感灵验者','🌙 梦境漫游型'],
+    tagColors:['#1d4ed8','#0f766e','#7c3aed','#374151'],
+    keywords:['直觉','梦境','潜意识','感知','深层'],
+    love:'★★★★☆', career:'★★★☆☆', energy:'★★★☆☆',
+    lovWord:'深层共鸣', careerWord:'感知型', energyWord:'潮起潮落',
+    cardBg:'linear-gradient(135deg,#0c0e27,#0f172a)',
+    cardGlow:'rgba(99,102,241,.4)',
+    lifeNum:18,
+  },
+  19: {
+    roman:'XIX', emoji:'☀️', name:'太阳', enName:'THE SUN',
+    tagline:'你天生就是来照亮别人的',
+    desc:'太阳牌是塔罗中最正面的牌之一，代表活力、喜悦与成功。你有一种感染力极强的阳光能量，你的笑容会让房间更亮。你享受生命，也擅长让别人享受生命。你的人生整体运势极佳，贵人多、机遇多。',
+    tags:['☀️ 阳光能量体','🌻 天生受欢迎','✨ 喜悦感染型','🏆 人生胜利组'],
+    tagColors:['#b45309','#dc2626','#be185d','#15803d'],
+    keywords:['喜悦','活力','成功','光明','感染力'],
+    love:'★★★★★', career:'★★★★★', energy:'★★★★★',
+    lovWord:'阳光伴侣', careerWord:'发光者', energyWord:'满血状态',
+    cardBg:'linear-gradient(135deg,#431407,#7c2d12)',
+    cardGlow:'rgba(234,179,8,.55)',
+    lifeNum:19,
+  },
+  20: {
+    roman:'XX', emoji:'🎺', name:'审判', enName:'JUDGEMENT',
+    tagline:'你是那种能对自己诚实的人，这很罕见',
+    desc:'审判牌代表觉醒、自我审视与重生的召唤。你有一种强烈的内在呼声，它会在你迷失时把你拉回正轨。你不逃避自我审视，你愿意面对自己真实的模样。这种自我觉察能力，是你最宝贵的礼物。',
+    tags:['🎺 觉醒召唤型','🔍 自我觉察系','🌟 重生进化者','💎 内在清明型'],
+    tagColors:['#7c3aed','#1d4ed8','#0f766e','#b45309'],
+    keywords:['觉醒','审视','重生','召唤','清醒'],
+    love:'★★★☆☆', career:'★★★★☆', energy:'★★★★★',
+    lovWord:'觉醒中', careerWord:'进化型', energyWord:'觉醒爆发',
+    cardBg:'linear-gradient(135deg,#1e1b4b,#312e81)',
+    cardGlow:'rgba(124,58,237,.5)',
+    lifeNum:20,
+  },
+  21: {
+    roman:'XXI', emoji:'🌍', name:'世界', enName:'THE WORLD',
+    tagline:'你的人生是一个圆满的旅程，每一步都算数',
+    desc:'世界牌是大阿卡纳的最高成就，代表完成、圆满与整合。你天生有一种"完整感"，你能整合人生不同阶段的经验，形成属于你自己的智慧体系。你有走遍世界的渴望，也有回归内心的能力。',
+    tags:['🌍 圆满成就型','🌈 整合大师系','✈️ 世界公民型','💫 天命圆满者'],
+    tagColors:['#0f766e','#7c3aed','#1d4ed8','#be185d'],
+    keywords:['圆满','整合','成就','完成','世界'],
+    love:'★★★★☆', career:'★★★★★', energy:'★★★★★',
+    lovWord:'完整型爱人', careerWord:'成就者', energyWord:'圆满流动',
+    cardBg:'linear-gradient(135deg,#042f2e,#0f4c3a)',
+    cardGlow:'rgba(15,118,110,.55)',
+    lifeNum:21,
+  },
+  22: {
+    roman:'0', emoji:'🎒', name:'愚者', enName:'THE FOOL',
+    tagline:'你永远有勇气踏出第一步，这才是真正的无畏',
+    desc:'愚者是大阿卡纳的第0张牌，也是最特别的一张。它代表纯粹的冒险精神和无限的可能性。你不被过去束缚，你愿意带着一无所有出发。别人叫你"傻"，但你清楚，那叫做——自由。',
+    tags:['🎒 自由冒险魂','🌈 无限可能型','🌟 赤子之心系','🚪 开创新局者'],
+    tagColors:['#b45309','#7c3aed','#be185d','#0f766e'],
+    keywords:['自由','冒险','无限','赤诚','可能'],
+    love:'★★★★☆', career:'★★★★☆', energy:'★★★★★',
+    lovWord:'勇敢去爱', careerWord:'开创者', energyWord:'满血出发',
+    cardBg:'linear-gradient(135deg,#1c0533,#4a1d96)',
+    cardGlow:'rgba(139,92,246,.5)',
+    lifeNum:22,
+  }
+};
+
+// 生命数字含义
+var LIFE_NUM_MEANING = {
+  1:'领导者 · 开创一切',2:'调和者 · 直觉第一',3:'创造者 · 表达自我',
+  4:'建造者 · 稳固根基',5:'自由者 · 体验人生',6:'养育者 · 爱是力量',
+  7:'探索者 · 寻找真相',8:'成就者 · 物质掌控',9:'完成者 · 智慧传承',
+  10:'命运轮 · 变中求稳',11:'直觉力 · 灵性天才',12:'内省者 · 沉淀智慧',
+  13:'转化者 · 凤凰涅槃',14:'调和力 · 平衡流动',15:'欲望觉 · 阴影整合',
+  16:'破局者 · 重建新生',17:'希望星 · 治愈之光',18:'月亮感 · 深层直觉',
+  19:'太阳能 · 喜悦感染',20:'觉醒号 · 重生使命',21:'世界感 · 圆满整合',
+  22:'愚者魂 · 自由无畏'
+};
+
+// ── 计算逻辑 ──
+function calcLifeNumber(year, month, day){
+  var sum = 0;
+  var digits = ('' + year + month + day).split('');
+  for(var i=0; i<digits.length; i++) sum += parseInt(digits[i]);
+  // 缩减到1-22（塔罗大阿卡纳范围）
+  while(sum > 22) {
+    var s2 = 0;
+    var d2 = ('' + sum).split('');
+    for(var j=0; j<d2.length; j++) s2 += parseInt(d2[j]);
+    sum = s2;
+  }
+  if(sum === 0) sum = 22;
+  return sum;
+}
+
+function calcStarSign(month, day){
+  var signs = [
+    [1,20,'摩羯座'],[2,19,'水瓶座'],[3,20,'双鱼座'],
+    [4,19,'牡羊座'],[5,20,'金牛座'],[6,20,'双子座'],
+    [7,22,'巨蟹座'],[8,22,'狮子座'],[9,22,'处女座'],
+    [10,22,'天秤座'],[11,21,'天蝎座'],[12,21,'射手座'],[1,19,'摩羯座']
+  ];
+  for(var i=0; i<signs.length; i++){
+    if(month === signs[i][0] && day <= signs[i][1]) return signs[i][2];
+  }
+  return '摩羯座';
+}
+
+function calcChineseZodiac(year){
+  var zodiacs = ['猴','鸡','狗','猪','鼠','牛','虎','兔','龙','蛇','马','羊'];
+  var emoji =   ['🐒','🐓','🐕','🐷','🐭','🐂','🐯','🐰','🐉','🐍','🐴','🐑'];
+  var idx = (year - 1980) % 12;
+  if(idx < 0) idx += 12;
+  return { name: zodiacs[idx] + '年', emoji: emoji[idx] };
+}
+
+// ── DOM 初始化 ──
+window.addEventListener('load', function(){
+
+  // 生成星星背景
+  var starsEl = document.getElementById('stars-bg');
+  for(var s=0; s<60; s++){
+    var star = document.createElement('div');
+    star.className = 'star';
+    var size = 1 + Math.random()*2.5;
+    star.style.cssText = [
+      'left:'+Math.random()*100+'%',
+      'top:'+Math.random()*100+'%',
+      'width:'+size+'px','height:'+size+'px',
+      'animation-duration:'+(2+Math.random()*4)+'s',
+      'animation-delay:'+(Math.random()*5)+'s',
+    ].join(';');
+    starsEl.appendChild(star);
+  }
+
+  // 日期选择器联动
+  var monthSel = document.getElementById('birth-month');
+  var daySel   = document.getElementById('birth-day');
+  monthSel.addEventListener('change', function(){
+    updateDays(parseInt(this.value) || 1);
+  });
+  updateDays(1);
+
+  // start-btn
+  document.getElementById('start-btn').onclick = function(){
+    document.getElementById('start-screen').style.display = 'none';
+    document.getElementById('input-screen').style.display = 'block';
+  };
+
+  // calc-btn
+  document.getElementById('calc-btn').onclick = function(){
+    var year  = parseInt(document.getElementById('birth-year').value);
+    var month = parseInt(document.getElementById('birth-month').value);
+    var day   = parseInt(document.getElementById('birth-day').value);
+    var errEl = document.getElementById('input-error');
+
+    if(!year || year < 1920 || year > 2010 || !month || !day){
+      errEl.style.display = 'block';
+      return;
+    }
+    errEl.style.display = 'none';
+    runTarot(year, month, day);
+  };
+});
+
+function updateDays(month){
+  var daySel = document.getElementById('birth-day');
+  var maxDay = new Date(2000, month, 0).getDate();
+  var cur = parseInt(daySel.value) || 0;
+  daySel.innerHTML = '<option value="">日期</option>';
+  for(var d=1; d<=maxDay; d++){
+    var opt = document.createElement('option');
+    opt.value = d; opt.textContent = d + '日';
+    if(d === cur) opt.selected = true;
+    daySel.appendChild(opt);
+  }
+}
+
+// ── 运行测算 ──
+function runTarot(year, month, day){
+  // 显示神秘loading
+  document.getElementById('input-screen').style.display = 'none';
+  document.getElementById('loading-screen').style.display = 'block';
+
+  // 计算
+  var lifeNum   = calcLifeNumber(year, month, day);
+  var arcana    = TAROT_ARCANA[lifeNum];
+  var starSign  = calcStarSign(month, day);
+  var zodiac    = calcChineseZodiac(year);
+  var hourVal   = document.getElementById('birth-hour').value;
+
+  var loadMsgs = [
+    '正在推演你的命盘',
+    '天干地支排列中',
+    '大阿卡纳共鸣中',
+    '命运之书翻阅中'
+  ];
+  var msgEl = document.getElementById('loading-msg');
+  var msgIdx = 0;
+  var msgTimer = setInterval(function(){
+    msgIdx = (msgIdx+1) % loadMsgs.length;
+    msgEl.innerHTML = loadMsgs[msgIdx] + '<span class="t-loading-dots"></span>';
+  }, 700);
+
+  setTimeout(function(){
+    clearInterval(msgTimer);
+    document.getElementById('loading-screen').style.display = 'none';
+    renderResult(lifeNum, arcana, starSign, zodiac, year, month, day, hourVal);
+  }, 2200);
+}
+
+// ── 渲染结果 ──
+function renderResult(lifeNum, arcana, starSign, zodiac, year, month, day, hourVal){
+  document.getElementById('result-screen').style.display = 'block';
+
+  // 生命数字
+  document.getElementById('life-num-display').textContent = lifeNum;
+  document.getElementById('t-lifenum-big').textContent = lifeNum;
+  document.getElementById('t-lifenum-meaning').textContent = LIFE_NUM_MEANING[lifeNum] || '—';
+
+  // 牌面
+  var cardInner = document.getElementById('tarot-card-inner');
+  cardInner.style.background = arcana.cardBg;
+  cardInner.style.setProperty('--card-glow', arcana.cardGlow);
+  document.querySelector('.tarot-card-frame').style.setProperty('--card-glow', arcana.cardGlow);
+
+  document.getElementById('tarot-big-emoji').textContent   = arcana.emoji;
+  document.getElementById('tarot-roman').textContent       = arcana.roman;
+  document.getElementById('tarot-card-name').textContent   = arcana.name;
+  document.getElementById('tarot-main-name').textContent   = arcana.name;
+  document.getElementById('tarot-main-tagline').textContent = arcana.tagline;
+
+  // 人格标签
+  var tagList = document.getElementById('t-tag-list');
+  tagList.innerHTML = arcana.tags.map(function(t,i){
+    return '<span class="t-tag" role="listitem" style="background:linear-gradient(135deg,'
+      +arcana.tagColors[i]+','+arcana.tagColors[i]+'cc)">'+t+'</span>';
+  }).join('');
+
+  // 描述
+  document.getElementById('t-desc').textContent = arcana.desc;
+
+  // 关键词
+  document.getElementById('t-keywords').innerHTML = arcana.keywords.map(function(k){
+    return '<span class="t-kw" role="listitem">'+k+'</span>';
+  }).join('');
+
+  // 三维度
+  var dims = [
+    {icon:'💕', label:'感情运', stars:arcana.love,  word:arcana.lovWord},
+    {icon:'💼', label:'事业运', stars:arcana.career, word:arcana.careerWord},
+    {icon:'⚡', label:'当下能量', stars:arcana.energy, word:arcana.energyWord},
+  ];
+  document.getElementById('t-dims').innerHTML = dims.map(function(d){
+    return '<div class="t-dim-card" role="listitem" aria-label="'+d.label+d.word+'">'
+      +'<span class="t-dim-icon" aria-hidden="true">'+d.icon+'</span>'
+      +'<div class="t-dim-label">'+d.label+'</div>'
+      +'<div class="t-dim-stars" aria-hidden="true">'+d.stars+'</div>'
+      +'<div class="t-dim-word">'+d.word+'</div>'
+      +'</div>';
+  }).join('');
+
+  // 分享预览
+  var shareText = '🔮 我的命盘原型牌是【'+arcana.name+'】\n'
+    +'"'+arcana.tagline+'"\n\n'
+    +'📌 我的标签：'+arcana.tags.slice(0,2).join(' · ')+'\n'
+    +'⭐ 星座：'+starSign+'  '+zodiac.emoji+' 生肖：'+zodiac.name+'\n'
+    +'🔢 生命数字：'+lifeNum+'\n\n'
+    +'你的原型牌是什么？来测一测 →';
+  document.getElementById('share-preview').textContent = shareText;
+  window._shareText = shareText;
+
+  // 调 Kimi
+  window._tarotRetryFn = function(){
+    _callTarotKimi(arcana, lifeNum, starSign, zodiac, year, month, day, hourVal);
+  };
+  _callTarotKimi(arcana, lifeNum, starSign, zodiac, year, month, day, hourVal);
+}
+
+// ── Kimi 命书 ──
+function _callTarotKimi(arcana, lifeNum, starSign, zodiac, year, month, day, hourVal){
+  var el = document.getElementById('t-kimi-analysis');
+  if(!el) return;
+
+  var hourStr = hourVal ? ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'][parseInt(hourVal)]+'时' : '不详';
+
+  var prompt = '你是一位精通塔罗、东方命理和现代心理学的命理师，说话方式神秘而深刻，像古代算命先生，又夹杂现代心理洞察。\n\n'
+    + '用户信息：出生于'+year+'年'+month+'月'+day+'日，时辰：'+hourStr+'。\n'
+    + '星座：'+starSign+'，生肖：'+zodiac.name+'，生命数字：'+lifeNum+'。\n'
+    + '命盘原型牌：【'+arcana.name+'（'+arcana.enName+'）】\n'
+    + '塔罗牌关键词：'+arcana.keywords.join('、')+'。\n\n'
+    + '请用约350字写一份专属命书（纯文字，不要markdown格式）：\n\n'
+    + '第一段【命格解读】（约80字）：\n'
+    + '用神秘而有感染力的语言，解读这个人的命盘原型。语气像算命先生，但要有现代感。开头可以用"命主生于..."这类古风表达。\n\n'
+    + '第二段【感情命格】（约70字）：\n'
+    + '结合塔罗原型和星座，说说她在感情里的模式。要有洞察感，让她觉得"说的就是我"。\n\n'
+    + '第三段【事业财运】（约70字）：\n'
+    + '基于命盘原型分析事业天赋和财运走向，语言有力量感。\n\n'
+    + '第四段【今年流年提示】（约70字）：\n'
+    + '给出今年（2025年）的运势关键词和注意事项，要有"预言感"。\n\n'
+    + '最后一句话：用一句很有分量的话收尾，像算命先生的临别赠言。\n\n'
+    + '整体语气：神秘、有洞察力、像一个真正懂命理的人在说话。偶尔用"命主"称呼她。';
+
+  var fallback = '命主生于'+year+'年'+month+'月，星座为'+starSign+'，生命数字'+lifeNum+'，命盘原型对应【'+arcana.name+'】。\n\n'
+    + arcana.desc + '\n\n'
+    + '此命格之人，'+arcana.tagline+'。命运从不说谎，只是需要你读懂它。\n\n'
+    + '愿你在命运给的牌局里，打出属于自己的精彩。🔮';
+
+  var controller = window.AbortController ? new AbortController() : null;
+  var timer = controller ? setTimeout(function(){ controller.abort(); }, 22000) : null;
+
+  fetch('/kimi', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      model:'moonshot-v1-8k',
+      messages:[{role:'user',content:prompt}],
+      temperature:0.92,
+      max_tokens:700
+    }),
+    signal: controller ? controller.signal : undefined
+  })
+  .then(function(r){
+    if(timer) clearTimeout(timer);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  })
+  .then(function(data){
+    if(data.error) throw new Error(data.error);
+    var text = data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+    if(text){
+      _typeWriter(el, text);
+    } else {
+      _showTarotFallback(el, fallback, '服务繁忙，请稍后重试');
+    }
+  })
+  .catch(function(e){
+    if(timer) clearTimeout(timer);
+    var msg = e.name==='AbortError' ? '命书推算超时，请重试' : '网络异常，请重试';
+    _showTarotFallback(el, fallback, msg);
+  });
+}
+
+function _showTarotFallback(el, fallback, msg){
+  el.innerHTML = '<div style="font-size:.87rem;color:#d4b8f0;line-height:2;white-space:pre-line;margin-bottom:14px">'
+    + fallback + '</div>'
+    + '<div style="font-size:.76rem;color:#6d5a8a;margin-bottom:12px">⚠️ '+msg+'</div>'
+    + '<button onclick="window._tarotRetryFn&&window._tarotRetryFn()" style="'
+    + 'padding:10px 20px;background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;border:none;'
+    + 'border-radius:12px;font-size:.82rem;cursor:pointer;font-weight:600;display:block;width:100%;'
+    + 'box-shadow:0 4px 14px rgba(124,58,237,.35)'
+    + '">🔮 重新推演命书</button>';
+}
+
+function _typeWriter(el, text, speed){
+  speed = speed||16; el.innerHTML=''; el.classList.add('typing-cursor');
+  var i=0;
+  var t=setInterval(function(){
+    el.textContent+=text[i++];
+    if(i>=text.length){clearInterval(t);el.classList.remove('typing-cursor');}
+  },speed);
+}
+
+function copyShare(){
+  var text = window._shareText || '🔮 快来测你的命盘原型牌！';
+  var btn = document.getElementById('copy-btn');
+  var copy = function(){
+    btn.innerHTML='<span>✅</span> 已复制！去分享吧';
+    btn.classList.add('copied');
+    setTimeout(function(){
+      btn.innerHTML='<span>📋</span> 复制去分享';
+      btn.classList.remove('copied');
+    },3000);
+  };
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(copy).catch(function(){
+      fallbackCopy(text); copy();
+    });
+  } else { fallbackCopy(text); copy(); }
+}
+function fallbackCopy(text){
+  var ta=document.createElement('textarea');
+  ta.value=text;document.body.appendChild(ta);ta.select();
+  document.execCommand('copy');document.body.removeChild(ta);
+}
+
+function tarotRetry(){
+  document.getElementById('result-screen').style.display='none';
+  document.getElementById('input-screen').style.display='none';
+  document.getElementById('start-screen').style.display='block';
+  // 重置kimi
+  var el=document.getElementById('t-kimi-analysis');
+  if(el) el.innerHTML='<div class="t-skeleton" aria-hidden="true">'
+    +'<div class="t-skel-line" style="width:92%"></div>'
+    +'<div class="t-skel-line" style="width:78%"></div>'
+    +'<div class="t-skel-line" style="width:85%"></div>'
+    +'</div>';
+}
+</script>
+</body>
+</html>

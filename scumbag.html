@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>你能识别渣男吗？😈</title>
+<link rel="stylesheet" href="quiz-style.css">
+<style>:root{  --theme-pk:#f97316;--theme-pu:#fb923c;
+  --theme-bg1:#fff7ed;--theme-accent:linear-gradient(135deg,#f97316,#fbbf24);
+  --theme-g1:#f97316;--theme-g2:#fbbf24;
+  --tag-bg:rgba(249,115,22,.1);--sel-bg:rgba(249,115,22,.1);
+  --glow1:rgba(249,115,22,.18);--glow2:rgba(251,191,36,.18);}</style>
+<script src="quiz-engine.js" defer></script>
+</head>
+<body>
+<div id="particles-bg"></div>
+<nav>
+  <a href="index.html" class="nav-back">← 首页</a>
+  <div class="nav-title">识渣测试</div>
+</nav>
+<div class="wrap">
+  <div id="start-screen">
+    <div class="start-hero">
+      <div class="start-eyebrow">✦ 恋爱安全 · 必测 ✦</div>
+      <span class="start-icon">😈</span>
+      <h1 class="start-title">你能识别渣男吗？</h1>
+      <p class="start-sub">12道真实场景题<br>测出你的红旗信号敏感度</p>
+    </div>
+    <div class="start-card">
+      <div class="start-stats">
+        <div class="stat-item"><span class="stat-n">12</span><span class="stat-l">道题</span></div>
+        <div class="stat-item"><span class="stat-n">3min</span><span class="stat-l">完成</span></div>
+        <div class="stat-item"><span class="stat-n">4选项</span><span class="stat-l">更准确</span></div>
+      </div>
+      <div class="start-features">
+        <div class="feat"><span class="feat-icon">🚨</span><span>识别情感操控和常见套路</span></div>
+        <div class="feat"><span class="feat-icon">🛡️</span><span>测出你的自我保护意识</span></div>
+        <div class="feat"><span class="feat-icon">💪</span><span>找到你的识渣盲区</span></div>
+      </div>
+      <button class="btn-start" id="start-btn">开始测试 😈</button>
+    </div>
+  </div>
+
+
+  <div id="quiz-screen" style="display:none">
+    <div class="progress-box">
+      <div class="prog-hd"><span class="prog-lbl">✨ 答题中</span><span class="prog-cnt" id="q-count">1 / ?</span></div>
+      <div class="prog-track"><div id="progress-bar" style="width:0%"></div></div>
+    </div>
+    <div id="questions-container"></div>
+    <div class="nav-btns">
+      <button class="btn-prev" id="btn-prev" onclick="QuizEngine.prevQ()">← 上一题</button>
+      <button class="btn-next" id="btn-next" onclick="QuizEngine.nextQ()" disabled>下一题 →</button>
+    </div>
+  </div>
+  <div id="result-screen" style="display:none">
+    <div class="result-card">
+      <span id="result-emoji">✨</span>
+      <div id="score-ring-wrap">
+        <svg viewBox="0 0 120 120"><defs>
+          <linearGradient id="rGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#f97316"/>
+            <stop offset="100%" stop-color="#fbbf24"/>
+          </linearGradient>
+        </defs>
+        <circle class="score-bg" cx="60" cy="60" r="50"/>
+        <circle id="score-circle" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="314"/>
+        </svg>
+        <div class="score-center"><span id="score-num">0</span><span id="score-max">/ ?</span></div>
+      </div>
+      <div id="city-photo-wrap"></div>
+      <div id="result-type"></div>
+      <div id="result-tagline"></div>
+      <div id="result-bars"></div>
+      <div id="result-desc"></div>
+    </div>
+
+    <div class="kimi-section">
+      <div class="kimi-hd">
+        <div class="kimi-dot"></div>
+        <span class="kimi-title-text">专属分析</span>
+      </div>
+      <div id="kimi-analysis">分析中…</div>
+    </div>
+
+    <div class="cta-section">
+      <div class="cta-title">还想测测其他的？ 💕</div>
+      <div class="cta-sub">每个测试都能帮你更了解自己</div>
+      <div class="other-tests">
+        <div class="other-tests-title">其他测试</div>
+        <div class="other-tests-grid">
+          <a href="love-brain.html" class="other-test-btn">💔 恋爱脑</a><a href="scumbag.html" class="other-test-btn">😈 识渣</a><a href="eq.html" class="other-test-btn">🧠 情商</a><a href="money.html" class="other-test-btn">💰 赚钱力</a><a href="city.html" class="other-test-btn">🌆 天选之城</a><a href="beauty.html" class="other-test-btn">😍 颜值</a>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-retry" onclick="QuizEngine.retry()">↺ 再测一次</button>
+  </div>
+  <div class="footer">💕 超准测试合集 · 认识自己，才能更好地爱自己</div>
+</div>
+<script>
+window.QUIZ_CONFIG = {
+  name:'渣男识别测试',
+  particles:['🚨','⚠️','💔','🔥','👀','💡','🌹'],
+  kimiPrompt: function(result, score, maxScore, answerDetail) {
+    return `你是一位直接但温柔的感情导师，帮人看清感情里的不健康模式。
+
+用户完成了渣男识别测试，结果是「${result.type}」，得分${score}/${maxScore}。
+答题路径：${answerDetail}
+
+请用约200字写一段分析（纯文字，不要任何格式符号）：
+——根据她的答题模式，直接指出她最大的"识渣盲区"是什么（要具体，不说废话）
+——告诉她这个盲区背后通常有什么心理原因（2-3句）
+——一句真诚的提醒收尾，不要鸡汤
+语言像一个见过世面的闺蜜说话，直接、有力、不说教。`;
+  },
+  questions:[
+    {text:'他追你时每天嘘寒问暖，确定关系后全部消失，他说"确定了就不需要那么多了"。你怎么看？',emotion:'📉 追到手后的松弛，是正常还是信号？',
+     opts:['追人时的热情可以表演，真正的在乎不会因"确定了"而消失','感情稳定后减少形式可以理解，但完全消失是另一回事','有点落差，但他说的也有道理，可能我太依赖仪式感了','很正常，热恋期过了自然回归平淡']},
+    {text:'你发现他和几个女生关系暧昧，每个都叫"宝贝"，他说"我就是这种说话方式"。你信吗？',emotion:'💬 "我就是这种人"——这是解释还是免责？',
+     opts:['这是经典话术：用个性化来转移对行为本身的讨论','"我就是这种方式"是个说法，但它不能成为无视你感受的理由','半信半疑，但说不出具体证据，暂时选择相信','相信他，每个人的相处方式不一样']},
+    {text:'每次发生矛盾，他都说"你就是太敏感了"，从来不讨论事情本身。这让你觉得？',emotion:'🔄 每次都是你的问题——这真的合理吗？',
+     opts:['如果每次矛盾都是你的问题，这段关系的设定本身就有问题','这叫"煤气灯效应"：否定你的感知来避免对自己行为负责','有点委屈，但说不清哪里不对，只能憋着','他说的可能有道理，我有时确实情绪化，需要反思']},
+    {text:'他承诺了很多事，大部分没有兑现。每次追问，要么说"太忙"，要么说"我以为你不在意了"。',emotion:'📋 说了但没做——这个模式出现多少次才算警惕？',
+     opts:['行动是检验态度最直接的方式，反复不兑现说明这件事对他优先级不高','认真告诉他：具体承诺了的事，不兑现需要一个真实的解释','内心有些失望，但不想争吵，就一次次说"算了下次吧"','继续给机会，人都有做不到的时候，重要的是有没有心']},
+    {text:'你们在一起但他从不介绍你给朋友或家人，总说"时机未到"。这件事让你怎么想？',emotion:'🙈 在他的生活里，你是"存在"还是"秘密"？',
+     opts:['一段认真的关系里，你应该在对方的生活里有真实存在感','"时机未到"可以是真的，但需要具体的时机，不能永远"未到"','有点在意，但怕显得太急，所以没追问','尊重他的节奏，感情不需要急着让所有人知道']},
+    {text:'分手后他突然变得非常温柔，说"我想明白了，你是最重要的"。你会怎么判断？',emotion:'💌 分手后的幡然悔悟，是真的还是暂时的？',
+     opts:['分手后的温柔很多时候是"失去感"带来的，需要时间验证','问他：具体想明白了什么？过去的问题有什么具体的改变？','很动心，但有顾虑，想先见面聊聊再决定','愿意给机会，人是会改变的，他主动来找我说明他在乎']},
+    {text:'他经常拿你和前任比，说"她当时会帮我做XX"或"她从来不跟我计较"。你会怎么应对？',emotion:'😤 被拿来和前任比，这让你感觉到了什么？',
+     opts:['用前任标准来管理现任，是建立心理优势的方式，本身就是问题','告诉他：我不是你的前任，用别人作为标准要求我是不公平的','心里很不舒服，但不想直接说，怕他觉得我小气','努力朝他描述的方向靠近，想成为他眼中最好的']},
+    {text:'你提出某件事让你不舒服，他的反应是立刻翻旧账，话题就转走了。你会怎么处理？',emotion:'🔀 每次讨论问题，都变成另一个问题——这是怎么回事？',
+     opts:['这叫"转移话题"，是回避对当下问题负责的一种方式，识别它很重要','指出来：我们现在谈的是这件事，翻旧账不能解决当下问题','感到沮丧，觉得每次沟通都没结果，但不知道怎么突破','被旧账影响到，开始为自己辩护，把原来的问题放在一边']},
+    {text:'朋友说"你在这段感情里变了很多，越来越没有自己了"。你怎么回应？',emotion:'👭 最熟悉你的人看到的变化，值得停下来想一想',
+     opts:['把朋友的反馈当外部视角来参考，结合自己感受认真想一想','认真问朋友：你具体观察到了什么变化？帮我说说看','有点刺痛，但不知道怎么判断，因为身在其中很难看清','觉得朋友不了解我们，感情里当然会互相影响']},
+    {text:'他习惯性在争吵后"消失"：关掉手机或者几天不联系你。你会怎么应对？',emotion:'📵 消失是在冷静，还是在惩罚你？',
+     opts:['冷暴力是以情绪控制来逃避责任的行为，这个模式在长期关系里伤害极大','告诉他：我支持你需要时间冷静，但直接消失对我来说是一种折磨','很焦虑，忍不住发消息，但知道这样可能适得其反','等他冷静回来，有些人需要时间处理情绪，强迫沟通也没用']},
+    {text:'你忽冷忽热：热情时极其黏你，冷淡时对你爱搭不理。这种不稳定让你怎么感觉？',emotion:'🎢 忽冷忽热制造的不确定感，是爱情还是焦虑？',
+     opts:['间歇性的强烈关注是维持你注意力的方式，这个模式值得认清','这种节奏让我始终有不安全感，这是需要讨论的问题','心情跟着他走，他热情我放松，他冷淡我焦虑，但不知怎么改变','热情时开心，平淡时默默等，觉得这就是感情的起伏']},
+    {text:'综合你在感情里的经历，你觉得"红旗信号"最难识别的原因是什么？',emotion:'🚩 为什么明明看到了，还是会留下来？',
+     opts:['因为了解他有哪些难处，会不自觉地站他的角度帮他辩解','因为喜欢一个人时，大脑会自动为他的行为寻找合理解释','因为总觉得自己可能想多了，不确定自己的判断','因为他偶尔非常好，那些好让我觉得其他都值得忍受']},
+  ],
+  results:[
+    {minPct:.72,maxPct:1,emoji:'🛡️',type:'识渣力超强 🔍',tagline:'你的眼睛能看穿大多数套路',
+     desc:'你对关系里不健康的模式有很强的识别力，能快速察觉红旗信号并理性分析。这种清醒来自你对自己和对关系的深入了解。',
+     fallbackInsight:'识别是一回事，真正遇到时执行是另一回事。继续保持这份清醒，但也给自己一点感性的空间 💕',
+     bars:[{label:'识渣敏感度',pct:92,color:'#f97316'},{label:'自我保护',pct:88,color:'#fbbf24'},{label:'边界执行',pct:86,color:'#fed7aa'}]},
+    {minPct:.44,maxPct:.71,emoji:'⚡',type:'识渣力中等 🤔',tagline:'你感觉到了，但有时候说服自己忽略',
+     desc:'你有识别问题的直觉，很多时候确实感觉到"哪里不对"，但你也很容易被对方的解释或者你对关系的期待所影响。',
+     fallbackInsight:'你的第一感觉往往是对的，练习信任自己的感受，是提升识渣力最关键的一步 💕',
+     bars:[{label:'识渣敏感度',pct:62,color:'#f97316'},{label:'自我保护',pct:55,color:'#fbbf24'},{label:'边界执行',pct:50,color:'#fed7aa'}]},
+    {minPct:0,maxPct:.43,emoji:'🌹',type:'容易被套路 ⚠️',tagline:'你的善良是优点，也需要一层保护',
+     desc:'你倾向于给对方解释空间，相信人会改变，愿意从好的方面理解对方的行为。这是可贵的善意，但也让你在某些情况下忽视了重要的信号。',
+     fallbackInsight:'你不需要变得冷漠，只需要学会区分：哪些是正常差异，哪些是你一次次告诉自己"没关系"但内心其实很在意的 💕',
+     bars:[{label:'识渣敏感度',pct:32,color:'#f97316'},{label:'自我保护',pct:28,color:'#fbbf24'},{label:'边界执行',pct:30,color:'#fed7aa'}]},
+  ]
+};
+</script>
+</body>
+</html>

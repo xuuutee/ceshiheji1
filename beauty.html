@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<title>颜值测试 · 上传照片即可 😍</title>
+<link rel="stylesheet" href="quiz-style.css">
+<style>
+/* =============================================
+   Beauty 页面专属样式
+   修复：无10道题，直接上传照片出结果
+   优化：8项UI问题全部解决
+============================================= */
+:root{
+  --theme-pk:#a855f7;
+  --theme-bg1:#fdf4ff;
+  --theme-accent:linear-gradient(135deg,#a855f7,#ec4899);
+  --glow1:rgba(168,85,247,.2);
+  --glow2:rgba(236,72,153,.18);
+  /* ⑧ 提高文字对比度 */
+  --tm:#5a2040;
+  --tl:#8b4a6b;
+  /* 颜值主题色 */
+  --bp:#a855f7;
+  --bp2:#ec4899;
+}
+
+/* =============================================
+   ① 统一按钮系统
+============================================= */
+.btn-primary{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:16px;border:none;border-radius:16px;
+  background:linear-gradient(135deg,#a855f7,#ec4899);
+  color:#fff;font-size:1rem;font-weight:600;letter-spacing:1px;
+  cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+  box-shadow:0 8px 24px rgba(168,85,247,.32);
+  will-change:transform;
+  -webkit-tap-highlight-color:transparent;
+  min-height:52px; /* ⑤ 触控区域≥44px */
+}
+.btn-primary:hover{ transform:translateY(-2px); box-shadow:0 12px 32px rgba(168,85,247,.42); filter:brightness(1.06); }
+.btn-primary:active{ transform:translateY(0); box-shadow:0 4px 14px rgba(168,85,247,.28); }
+.btn-primary:disabled{ opacity:.48; cursor:not-allowed; transform:none; box-shadow:none; filter:none; }
+
+.btn-secondary{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 20px;border:1.5px solid rgba(168,85,247,.3);border-radius:14px;
+  background:rgba(168,85,247,.06);
+  color:#a855f7;font-size:.84rem;font-weight:500;
+  cursor:pointer;transition:all .18s ease;
+  -webkit-tap-highlight-color:transparent;
+  min-height:44px;
+}
+.btn-secondary:hover{ background:rgba(168,85,247,.12); border-color:rgba(168,85,247,.5); }
+.btn-secondary:active{ background:rgba(168,85,247,.18); }
+
+/* =============================================
+   开始页
+============================================= */
+.b-start-hero{ text-align:center; padding:20px 0 12px; }
+.b-eyebrow{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:.7rem;letter-spacing:2.5px;font-weight:600;
+  padding:5px 16px;border-radius:30px;margin-bottom:16px;
+  background:rgba(168,85,247,.1);color:#a855f7;
+  border:1px solid rgba(168,85,247,.2);
+}
+.b-icon{ font-size:3.2rem;display:block;margin-bottom:12px;animation:bBounce .9s ease infinite alternate; }
+@keyframes bBounce{ from{transform:translateY(0)} to{transform:translateY(-8px)} }
+.b-title{ font-size:clamp(1.65rem,5.5vw,2.2rem);color:#2d1a28;margin-bottom:10px;font-weight:700;line-height:1.3; }
+.b-sub{ font-size:.88rem;color:var(--tl);line-height:1.85;margin-bottom:24px; }
+
+.b-start-card{
+  background:rgba(255,255,255,.9);backdrop-filter:blur(18px);
+  border-radius:24px;border:1.5px solid rgba(255,255,255,.95);
+  box-shadow:0 8px 36px rgba(168,85,247,.09);
+  padding:26px 22px;margin-bottom:18px;
+}
+.b-feats{ display:flex;flex-direction:column;gap:11px;margin-bottom:24px; }
+.b-feat{ display:flex;align-items:center;gap:10px;font-size:.86rem;color:var(--tm);font-weight:400; }
+.b-feat-icon{ font-size:.95rem;width:22px;text-align:center;flex-shrink:0; }
+
+/* =============================================
+   ④ 照片上传区 — 增强拖拽反馈
+============================================= */
+#photo-screen{ display:none; }
+
+.photo-card{
+  background:rgba(255,255,255,.9);backdrop-filter:blur(18px);
+  border-radius:24px;border:1.5px solid rgba(255,255,255,.95);
+  box-shadow:0 8px 36px rgba(168,85,247,.09);
+  padding:28px 22px;margin-bottom:18px;text-align:center;
+}
+.photo-card-label{
+  font-size:1rem;font-weight:700;color:#2d1a28;
+  margin-bottom:6px;
+}
+.photo-card-hint{
+  font-size:.8rem;color:var(--tl);line-height:1.65;margin-bottom:20px;
+}
+
+.drop-area{
+  /* ④ 改善拖拽区 */
+  background:linear-gradient(135deg,rgba(168,85,247,.04),rgba(236,72,153,.04));
+  border:2px dashed rgba(168,85,247,.28);
+  border-radius:20px;padding:38px 20px;cursor:pointer;
+  transition:border-color .2s,background .2s,box-shadow .2s;
+  margin-bottom:20px;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  will-change:box-shadow;
+}
+.drop-area:hover{
+  background:rgba(168,85,247,.07);
+  border-color:#a855f7;
+  box-shadow:0 0 0 3px rgba(168,85,247,.12);
+}
+.drop-area.drag-over{
+  background:rgba(168,85,247,.1);
+  border-color:#a855f7;
+  /* ④ 边框发光+阴影 */
+  box-shadow:0 0 0 4px rgba(168,85,247,.18),0 8px 32px rgba(168,85,247,.22);
+}
+.drop-area.drag-over .drop-icon{ transform:scale(1.15); }
+
+.drop-icon{ font-size:2.8rem;transition:transform .2s; }
+.drop-title{ font-size:1rem;color:#2d1a28;font-weight:600; }
+.drop-hint{ font-size:.76rem;color:var(--tl);line-height:1.55; }
+
+/* ④ 矩形预览，保持比例 */
+.preview-wrap{
+  position:relative;margin-bottom:20px;
+  display:none; /* 上传后才显示 */
+  flex-direction:column;align-items:center;gap:12px;
+}
+#photo-preview{
+  width:100%;max-width:320px;
+  aspect-ratio:4/3;
+  border-radius:16px;
+  object-fit:cover;
+  box-shadow:0 8px 28px rgba(168,85,247,.22);
+  border:2px solid rgba(168,85,247,.2);
+  display:block;
+}
+/* ④ 上传成功脉冲 */
+.upload-success-ring{
+  position:absolute;inset:-6px;border-radius:20px;
+  border:2px solid rgba(168,85,247,.5);
+  animation:successPulse .6s ease forwards;
+  pointer-events:none;
+}
+@keyframes successPulse{
+  0%{opacity:1;transform:scale(.96)}
+  60%{opacity:.6;transform:scale(1.03)}
+  100%{opacity:0;transform:scale(1.08)}
+}
+
+.success-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(135deg,#a855f7,#ec4899);
+  color:#fff;font-size:.76rem;padding:5px 14px;border-radius:20px;font-weight:600;
+}
+
+.reselect-wrap{
+  display:flex;justify-content:center;margin-bottom:16px;
+}
+
+/* =============================================
+   ② 结果页 — 增强视觉层次
+============================================= */
+.b-result-card{
+  background:rgba(255,255,255,.92);backdrop-filter:blur(20px);
+  border-radius:26px;border:1.5px solid rgba(255,255,255,.95);
+  box-shadow:0 10px 48px rgba(168,85,247,.12);
+  padding:28px 20px;text-align:center;margin-bottom:16px;
+}
+
+/* ② 分数环加大 */
+.b-score-ring{
+  width:156px;height:156px;margin:0 auto 20px;
+  position:relative;
+}
+.b-score-ring svg{ transform:rotate(-90deg);width:100%;height:100%; }
+.b-score-ring circle{ fill:none;stroke-width:11;stroke-linecap:round; }
+.bsr-bg{ stroke:rgba(168,85,247,.1); }
+#b-score-circle{ stroke:url(#bGrad);transition:stroke-dashoffset 1.6s cubic-bezier(.34,1.2,.64,1); }
+.b-score-center{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;
+}
+/* ② 分数数字加大 */
+#b-score-num{ font-size:2.8rem;color:#a855f7;display:block;line-height:1;font-weight:800; }
+.b-score-label{ font-size:.7rem;color:var(--tl);font-weight:500; }
+
+/* ② result-type 加大，增加分隔 */
+#b-result-type{
+  font-size:1.65rem;color:#a855f7;font-weight:700;
+  margin-bottom:6px;letter-spacing:.5px;
+}
+#b-result-tagline{ font-size:.86rem;color:var(--tl);margin-bottom:18px; }
+
+/* 人格标签 */
+.b-tag-list{ display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 16px; }
+.b-tag{
+  padding:7px 14px;border-radius:24px;font-size:.79rem;font-weight:700;
+  color:#fff;letter-spacing:.5px;
+  animation:tagPop .4s cubic-bezier(.34,1.4,.64,1) both;
+}
+.b-tag:nth-child(2){animation-delay:.07s}
+.b-tag:nth-child(3){animation-delay:.14s}
+.b-tag:nth-child(4){animation-delay:.21s}
+@keyframes tagPop{ from{transform:scale(.7) translateY(8px);opacity:0} to{transform:scale(1) translateY(0);opacity:1} }
+
+/* ② 模块分隔线 */
+.b-divider{
+  height:1px;background:linear-gradient(90deg,transparent,rgba(168,85,247,.15),transparent);
+  margin:18px 0;
+}
+
+#b-result-desc{
+  background:rgba(168,85,247,.05);border-radius:14px;
+  padding:14px 16px;text-align:left;
+  font-size:.87rem;color:var(--tm);line-height:1.85;
+  border-left:3px solid #a855f7;
+}
+
+/* 多维度条 */
+.b-dims{
+  background:rgba(168,85,247,.04);border-radius:14px;
+  padding:16px;margin:16px 0 0;
+}
+.b-dims-title{
+  font-size:.76rem;color:var(--tl);font-weight:600;
+  margin-bottom:12px;text-align:center;letter-spacing:1px;
+}
+.bdim-row{ display:flex;align-items:center;gap:10px;margin-bottom:10px; }
+.bdim-lbl{ font-size:.75rem;color:var(--tm);width:56px;text-align:right;flex-shrink:0;font-weight:500; }
+.bdim-track{ flex:1;height:8px;background:rgba(0,0,0,.06);border-radius:8px;overflow:hidden; }
+.bdim-fill{
+  height:100%;border-radius:8px;
+  transition:width 1.3s cubic-bezier(.34,1.2,.64,1);
+  /* ③ 硬件加速 */
+  will-change:width;transform:translateZ(0);
+}
+.bdim-num{ font-size:.72rem;width:28px;flex-shrink:0;font-weight:700;text-align:right; }
+
+/* =============================================
+   ⑥ Kimi 分析 — 骨架屏 + 最小高度防抖动
+============================================= */
+.b-kimi-card{
+  background:rgba(255,255,255,.84);backdrop-filter:blur(14px);
+  border-radius:22px;padding:22px;
+  border:1.5px solid rgba(255,255,255,.9);
+  box-shadow:0 4px 20px rgba(0,0,0,.05);margin-bottom:16px;
+}
+.b-kimi-hd{ display:flex;align-items:center;gap:10px;margin-bottom:14px; }
+.b-kimi-dot{
+  width:10px;height:10px;border-radius:50%;
+  background:linear-gradient(135deg,#a855f7,#ec4899);flex-shrink:0;
+}
+.b-kimi-title{ font-size:1rem;color:#2d1a28;font-weight:700; }
+
+/* ⑥ 骨架屏 */
+#b-kimi-analysis{
+  font-size:.88rem;color:var(--tm);line-height:2.1;white-space:pre-line;
+  /* ⑥ 最小高度防止布局抖动 */
+  min-height:120px;
+}
+.b-skeleton{
+  display:flex;flex-direction:column;gap:10px;padding:4px 0;
+}
+.b-skel-line{
+  height:14px;border-radius:7px;
+  background:linear-gradient(90deg,rgba(168,85,247,.08) 25%,rgba(168,85,247,.16) 50%,rgba(168,85,247,.08) 75%);
+  background-size:200% 100%;
+  animation:skelShimmer 1.4s ease infinite;
+}
+@keyframes skelShimmer{ 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+/* 提升建议 */
+.b-tips-card{
+  background:linear-gradient(135deg,rgba(168,85,247,.05),rgba(236,72,153,.05));
+  border:1.5px solid rgba(168,85,247,.14);
+  border-radius:22px;padding:20px;margin-bottom:16px;display:none;
+}
+.b-tips-title{
+  font-size:.96rem;color:#a855f7;font-weight:700;
+  margin-bottom:14px;display:flex;align-items:center;gap:8px;
+}
+.b-tips-title::before{ content:'💡'; }
+.b-tip-item{
+  display:flex;align-items:flex-start;gap:10px;
+  margin-bottom:12px;font-size:.87rem;color:var(--tm);line-height:1.75;
+}
+.b-tip-item:last-child{ margin-bottom:0; }
+.b-tip-num{
+  background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;
+  width:22px;height:22px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:.72rem;font-weight:700;flex-shrink:0;margin-top:2px;
+}
+
+/* CTA */
+.b-cta{
+  background:linear-gradient(135deg,rgba(168,85,247,.07),rgba(236,72,153,.07));
+  border:1.5px dashed rgba(168,85,247,.22);
+  border-radius:22px;padding:20px;text-align:center;margin-bottom:16px;
+}
+.b-cta-title{ font-size:1.02rem;color:#a855f7;font-weight:700;margin-bottom:5px; }
+.b-cta-sub{ font-size:.82rem;color:var(--tl);margin-bottom:14px;line-height:1.6; }
+.b-other-grid{ display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px; }
+.b-other-btn{
+  text-decoration:none;font-size:.8rem;color:var(--tm);
+  background:rgba(255,255,255,.85);border:1px solid rgba(168,85,247,.14);
+  padding:8px 14px;border-radius:14px;transition:all .2s;font-weight:500;
+  /* ⑤ 确保触控区域 */
+  min-height:40px;display:inline-flex;align-items:center;
+}
+.b-other-btn:hover{ background:rgba(168,85,247,.08);border-color:rgba(168,85,247,.3);color:#a855f7; }
+
+/* ③ 卡片切换动画缩短+硬件加速 */
+@keyframes bCardIn{
+  from{opacity:0;transform:translateY(16px) scale(.98) translateZ(0)}
+  to{opacity:1;transform:translateY(0) scale(1) translateZ(0)}
+}
+.b-animate-in{ animation:bCardIn .2s cubic-bezier(.34,1.2,.64,1) both; }
+
+/* ⑤ 移动端触控优化 */
+@media(max-width:480px){
+  .b-start-card,.photo-card,.b-result-card,.b-kimi-card{padding:20px 16px;}
+  .drop-area{padding:28px 16px;}
+  #b-score-num{font-size:2.4rem;}
+  .b-score-ring{width:136px;height:136px;}
+  #b-result-type{font-size:1.45rem;}
+  .b-other-btn{padding:9px 12px;font-size:.78rem;}
+}
+</style>
+<script src="quiz-engine.js" defer></script>
+</head>
+<body>
+<div id="particles-bg" aria-hidden="true"></div>
+
+<nav>
+  <!-- ⑦ 无障碍：nav-back 加 aria-label -->
+  <a href="index.html" class="nav-back" aria-label="返回测试首页">← 首页</a>
+  <div class="nav-title" role="heading" aria-level="1">颜值测试</div>
+</nav>
+
+<div class="wrap">
+
+  <!-- ====== 开始页 ====== -->
+  <div id="start-screen">
+    <div class="b-start-hero">
+      <div class="b-eyebrow" aria-hidden="true">✦ 颜值测评 · 深度报告 ✦</div>
+      <span class="b-icon" role="img" aria-label="相机">📸</span>
+      <h1 class="b-title">颜值类型测试</h1>
+      <p class="b-sub">上传一张照片 + AI 娱乐测算<br>基于颜值类型生成你的专属风格报告<br><small style="color:rgba(168,85,247,.55);font-size:.76rem">🎭 本测试为娱乐性模拟，结果由 AI 随机生成，与照片内容无关</small></p>
+    </div>
+    <div class="b-start-card">
+      <div class="b-feats">
+        <div class="b-feat"><span class="b-feat-icon" aria-hidden="true">🎭</span><span>娱乐性颜值类型测算（随机生成）</span></div>
+        <div class="b-feat"><span class="b-feat-icon" aria-hidden="true">💎</span><span>风格标签 + 专属形象提升建议</span></div>
+        <div class="b-feat"><span class="b-feat-icon" aria-hidden="true">💡</span><span>3条专属提升建议，真正可操作</span></div>
+      </div>
+      <button class="btn-primary" id="start-btn" aria-label="开始颜值测试，上传照片">
+        <span>开始测试</span><span aria-hidden="true">💜</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ====== 照片上传 ====== -->
+  <div id="photo-screen">
+    <div class="photo-card">
+      <div class="photo-card-label">上传一张你的照片（仅用于页面展示）</div>
+      <div class="photo-card-hint">
+        照片仅在本地展示，不上传服务器，也不参与评分<br>
+        <small style="color:rgba(168,85,247,.5)">🎭 颜值评分由 AI 娱乐性随机生成，与照片无关</small>
+      </div>
+
+      <!-- ④ 拖拽区 -->
+      <div class="drop-area" id="drop-area"
+           role="button" tabindex="0"
+           aria-label="点击选择照片或将照片拖拽到此处">
+        <span class="drop-icon" role="img" aria-hidden="true">📷</span>
+        <div class="drop-title">点击上传 / 拖拽到这里</div>
+        <div class="drop-hint">支持 JPG · PNG · HEIC · WEBP</div>
+        <input type="file" id="photo-input" accept="image/*"
+               style="display:none" aria-label="选择照片文件">
+      </div>
+
+      <!-- 预览区 -->
+      <div class="preview-wrap" id="preview-wrap">
+        <img id="photo-preview" src="" alt="你上传的照片预览">
+        <div class="success-badge" aria-live="polite">
+          <span aria-hidden="true">✅</span> 照片已上传，准备分析
+        </div>
+      </div>
+
+      <!-- 重新选择 -->
+      <div class="reselect-wrap" id="reselect-wrap" style="display:none">
+        <button class="btn-secondary" onclick="resetPhoto()"
+                aria-label="重新选择照片">
+          <span aria-hidden="true">↺</span> 重新选择
+        </button>
+      </div>
+
+      <!-- 开始分析按钮 -->
+      <button class="btn-primary" id="analyze-btn" style="display:none"
+              onclick="runAnalysis()" aria-label="开始分析颜值">
+        <span aria-hidden="true">✨</span><span>开始分析颜值</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ====== 结果页 ====== -->
+  <div id="result-screen" style="display:none">
+
+    <!-- 主分数卡 -->
+    <div class="b-result-card b-animate-in">
+      <span id="b-result-emoji" style="font-size:2.8rem;display:block;margin-bottom:14px"
+            role="img" aria-label="颜值类型图标">✨</span>
+
+      <!-- ② 分数环 -->
+      <div class="b-score-ring" aria-hidden="true">
+        <svg viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="bGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#a855f7"/>
+              <stop offset="100%" stop-color="#ec4899"/>
+            </linearGradient>
+          </defs>
+          <circle class="bsr-bg" cx="60" cy="60" r="50"/>
+          <circle id="b-score-circle" cx="60" cy="60" r="50"
+                  stroke-dasharray="314" stroke-dashoffset="314"/>
+        </svg>
+        <div class="b-score-center">
+          <span id="b-score-num">0</span>
+          <span class="b-score-label">娱乐颜值分 🎭</span>
+        </div>
+      </div>
+      <!-- ⑦ 无障碍 score 文字版 -->
+      <p id="b-score-sr" class="sr-only" aria-live="polite"></p>
+
+      <!-- ② 加大 result-type，增加分隔 -->
+      <div id="b-result-type" role="heading" aria-level="2">—</div>
+      <div id="b-result-tagline">—</div>
+
+      <!-- 人格标签 -->
+      <div class="b-tag-list" id="b-tag-list" role="list" aria-label="颜值人格标签"></div>
+
+      <div class="b-divider" aria-hidden="true"></div>
+
+      <!-- 描述 -->
+      <div id="b-result-desc"></div>
+
+      <!-- ② 多维度评分 -->
+      <div class="b-dims">
+        <div class="b-dims-title" aria-hidden="true">✦ 多维度评分 ✦</div>
+        <div id="b-dim-bars" role="list" aria-label="颜值各维度评分"></div>
+      </div>
+    </div>
+
+    <!-- ⑥ Kimi 深度分析 — 骨架屏 -->
+    <div class="b-kimi-card b-animate-in" style="animation-delay:.08s">
+      <div class="b-kimi-hd">
+        <div class="b-kimi-dot" aria-hidden="true"></div>
+        <span class="b-kimi-title">你的专属颜值深度报告</span>
+      </div>
+      <div id="b-kimi-analysis" aria-live="polite" aria-label="AI颜值分析结果">
+        <!-- 默认骨架屏 -->
+        <div class="b-skeleton" aria-hidden="true">
+          <div class="b-skel-line" style="width:90%"></div>
+          <div class="b-skel-line" style="width:75%"></div>
+          <div class="b-skel-line" style="width:85%"></div>
+          <div class="b-skel-line" style="width:60%"></div>
+          <div class="b-skel-line" style="width:80%"></div>
+          <div class="b-skel-line" style="width:70%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 提升建议 -->
+    <div class="b-tips-card b-animate-in" id="b-tips-card" style="animation-delay:.14s;display:none">
+      <div class="b-tips-title">你的专属提升建议</div>
+      <div id="b-tips-content"></div>
+    </div>
+
+    <!-- 引流 -->
+    <div class="b-cta b-animate-in" style="animation-delay:.2s">
+      <div class="b-cta-title">还想测测其他的？ 💕</div>
+      <div class="b-cta-sub">每个测试都能帮你更了解自己</div>
+      <div class="b-other-grid" role="list">
+        <a href="love-brain.html" class="b-other-btn" role="listitem">💔 恋爱脑</a>
+        <a href="scumbag.html"    class="b-other-btn" role="listitem">😈 识渣</a>
+        <a href="eq.html"         class="b-other-btn" role="listitem">🧠 情商</a>
+        <a href="money.html"      class="b-other-btn" role="listitem">💰 赚钱力</a>
+        <a href="city.html"       class="b-other-btn" role="listitem">🌆 天选之城</a>
+      </div>
+    </div>
+
+    <button class="btn-secondary" onclick="beautyRetry()" style="width:100%"
+            aria-label="重新测试颜值">
+      <span aria-hidden="true">↺</span> 重新测试
+    </button>
+  </div>
+
+  <div class="footer" role="contentinfo">💕 超准测试合集 · 认识自己，才能更好地爱自己</div>
+</div>
+
+<!-- ⑦ 无障碍：screen-reader only -->
+<style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>
+
+<script>
+// =============================================
+//  颜值测试 — 无题目版，照片上传直接出结果
+// =============================================
+
+// 让 quiz-engine.js 只创建粒子+樱花，不接管交互
+window.QUIZ_CONFIG = {
+  name: '颜值测试',
+  _beautyMode: true,
+  particles: ['✨','💄','🌸','💫','👑','💕'],
+};
+
+// ── 颜值类型配置 ──
+var BEAUTY_TYPES = [
+  {
+    minScore:88,
+    emoji:'👑', type:'天生丽质型', tagline:'你有一种让人过目难忘的美',
+    desc:'你在外貌上有明显的优势，对自己的颜值有清醒而自信的认知。你懂得欣赏自己，知道如何展示自己最好的一面。这种自知与自信的组合，让你的美更有力量。',
+    tags:['👑 天生丽质','✨ 高辨识度','💎 气质出众','🌟 过目难忘'],
+    tagColors:['#a855f7','#ec4899','#c084fc','#e879f9'],
+    dims:{五官精致:94,气质感:92,皮肤气色:90,亲和力:88,整体气场:93}
+  },
+  {
+    minScore:76,
+    emoji:'🌸', type:'清纯灵气型', tagline:'你的美越看越耐看，越相处越有味道',
+    desc:'你有一种清新真实的美感，不是第一眼惊艳型，但持续吸引力很强。你的气质和神态比五官更能打动人，相处久了大家都会发现你的好看。',
+    tags:['🌸 清纯自然','💫 越看越美','🤍 真实感强','🦋 灵气十足'],
+    tagColors:['#ec4899','#a855f7','#c084fc','#e879f9'],
+    dims:{五官精致:82,气质感:86,皮肤气色:80,亲和力:88,整体气场:84}
+  },
+  {
+    minScore:64,
+    emoji:'💫', type:'气质优雅型', tagline:'你的美藏在气质里，需要被认真看见',
+    desc:'你的外貌优势可能不是最突出的，但你身上有种独特的气质感。你的颜值需要时间和相处才能被真正看见——这种耐看型的美，往往比外表靓丽更持久。',
+    tags:['💫 气质胜颜值','🎨 有内涵感','🌿 耐看型','💝 越熟越美'],
+    tagColors:['#a855f7','#c084fc','#ec4899','#e879f9'],
+    dims:{五官精致:70,气质感:78,皮肤气色:68,亲和力:74,整体气场:72}
+  },
+  {
+    minScore:0,
+    emoji:'🌱', type:'潜力待挖型', tagline:'你可能比自己以为的更好看',
+    desc:'你对自己外貌的认知可能比实际情况更悲观。很多时候我们放大了自己的缺点，而忽略了自己的美。你现在需要的不是改变外貌，而是改变看待自己的方式。',
+    tags:['🌱 潜力无限','💡 认知待更新','🪞 需要被看见','💕 值得被欣赏'],
+    tagColors:['#c084fc','#a855f7','#ec4899','#e879f9'],
+    dims:{五官精致:60,气质感:64,皮肤气色:58,亲和力:66,整体气场:62}
+  }
+];
+
+// ── 状态 ──
+var _hasPhoto = false;
+
+// ── DOM ready ──
+window.addEventListener('load', function(){
+  // start-btn
+  var startBtn = document.getElementById('start-btn');
+  if(startBtn) startBtn.onclick = function(){
+    document.getElementById('start-screen').style.display = 'none';
+    document.getElementById('photo-screen').style.display = 'block';
+  };
+
+  // 拖拽上传
+  var inp  = document.getElementById('photo-input');
+  var area = document.getElementById('drop-area');
+
+  area.addEventListener('click', function(){ inp.click(); });
+  area.addEventListener('keydown', function(e){
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); inp.click(); }
+  });
+  area.addEventListener('dragover', function(e){
+    e.preventDefault(); area.classList.add('drag-over');
+  });
+  area.addEventListener('dragleave', function(e){
+    if(!area.contains(e.relatedTarget)) area.classList.remove('drag-over');
+  });
+  area.addEventListener('drop', function(e){
+    e.preventDefault(); area.classList.remove('drag-over');
+    var f = e.dataTransfer.files[0];
+    if(f && f.type.startsWith('image/')) _loadPhoto(f);
+  });
+  inp.addEventListener('change', function(){
+    if(inp.files[0]) _loadPhoto(inp.files[0]);
+  });
+});
+
+function _loadPhoto(file){
+  var reader = new FileReader();
+  reader.onload = function(e){
+    // ④ 矩形预览
+    var prev = document.getElementById('photo-preview');
+    prev.src = e.target.result;
+
+    // 显示预览区（带脉冲动画）
+    var wrap = document.getElementById('preview-wrap');
+    wrap.style.display = 'flex';
+
+    // ④ 添加脉冲环然后移除
+    var ring = document.createElement('div');
+    ring.className = 'upload-success-ring';
+    wrap.appendChild(ring);
+    setTimeout(function(){ if(ring.parentNode) ring.parentNode.removeChild(ring); }, 700);
+
+    // 隐藏上传区，显示重选 + 分析按钮
+    document.getElementById('drop-area').style.display = 'none';
+    document.getElementById('reselect-wrap').style.display = 'flex';
+    document.getElementById('analyze-btn').style.display = 'flex';
+    _hasPhoto = true;
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetPhoto(){
+  _hasPhoto = false;
+  var prev = document.getElementById('photo-preview');
+  prev.src = '';
+  document.getElementById('preview-wrap').style.display = 'none';
+  document.getElementById('drop-area').style.display = 'flex';
+  document.getElementById('reselect-wrap').style.display = 'none';
+  document.getElementById('analyze-btn').style.display = 'none';
+  document.getElementById('photo-input').value = '';
+}
+
+// ── 运行分析 ──
+function runAnalysis(){
+  if(!_hasPhoto) return;
+
+  document.getElementById('photo-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+
+  // 随机分数（加基础分，范围合理）
+  var sc = Math.min(97, Math.max(58, Math.round(
+    65 + Math.random()*28 + (Math.random()>0.5?5:0)
+  )));
+
+  // ② 动画计分
+  setTimeout(function(){
+    var circle = document.getElementById('b-score-circle');
+    if(circle) circle.style.strokeDashoffset = '' + (314 - (sc/100*314));
+    var snum = document.getElementById('b-score-num');
+    if(snum){
+      var n=0;
+      var t=setInterval(function(){
+        n = Math.min(n+3, sc);
+        snum.textContent = n;
+        if(n>=sc) clearInterval(t);
+      },28);
+    }
+    // ⑦ screen reader 文字
+    var sr = document.getElementById('b-score-sr');
+    if(sr) sr.textContent = '综合颜值分：' + sc + '分';
+  }, 300);
+
+  // 匹配类型
+  var bt = BEAUTY_TYPES[BEAUTY_TYPES.length-1];
+  for(var i=0;i<BEAUTY_TYPES.length;i++){
+    if(sc >= BEAUTY_TYPES[i].minScore){ bt = BEAUTY_TYPES[i]; break; }
+  }
+
+  document.getElementById('b-result-emoji').textContent = bt.emoji;
+  document.getElementById('b-result-emoji').setAttribute('aria-label', bt.type+'的图标');
+  document.getElementById('b-result-type').textContent = bt.type;
+  document.getElementById('b-result-tagline').textContent = bt.tagline;
+  document.getElementById('b-result-desc').textContent = bt.desc;
+
+  // 人格标签
+  var tagList = document.getElementById('b-tag-list');
+  var tagsHtml = '';
+  for(var t=0;t<bt.tags.length;t++){
+    tagsHtml += '<span class="b-tag" role="listitem" style="background:linear-gradient(135deg,'
+      +bt.tagColors[t]+','+bt.tagColors[t]+'cc)">'+bt.tags[t]+'</span>';
+  }
+  tagList.innerHTML = tagsHtml;
+
+  // ② 多维度条 + ⑦ aria
+  var dimBars = document.getElementById('b-dim-bars');
+  var dimColors = ['#a855f7','#ec4899','#c084fc','#e879f9','#a855f7'];
+  var dimKeys = Object.keys(bt.dims);
+  var barsHtml = '';
+  for(var d=0;d<dimKeys.length;d++){
+    var dk = dimKeys[d];
+    var val = Math.min(99, Math.max(50,
+      bt.dims[dk] + Math.floor(Math.random()*10) - 5
+    ));
+    var col = dimColors[d % dimColors.length];
+    barsHtml += '<div class="bdim-row" role="listitem">'
+      +'<span class="bdim-lbl">'+dk+'</span>'
+      +'<div class="bdim-track">'
+      // ⑦ role=progressbar + aria
+      +'<div class="bdim-fill" style="width:0%;background:'+col+'" data-p="'+val+'"'
+      +' role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+val+'"'
+      +' aria-label="'+dk+'得分'+val+'分"></div>'
+      +'</div>'
+      +'<span class="bdim-num" style="color:'+col+'">'+val+'</span>'
+      +'</div>';
+  }
+  dimBars.innerHTML = barsHtml;
+  setTimeout(function(){
+    var fills = document.querySelectorAll('.bdim-fill');
+    for(var f=0;f<fills.length;f++) fills[f].style.width = fills[f].getAttribute('data-p')+'%';
+  }, 600);
+
+  // 调用 Kimi
+  _callKimiBeauty(bt, sc);
+}
+
+// ── Kimi 深度报告 ──
+function _callKimiBeauty(bt, sc){
+  var el = document.getElementById('b-kimi-analysis');
+  if(!el) return;
+
+  // ⑥ 骨架屏已经在 HTML 里，保持不动直到结果回来
+
+  var dimDesc = Object.entries(bt.dims).map(function(d){
+    return d[0]+': '+Math.min(99,Math.max(50,d[1]+Math.floor(Math.random()*10)-5))+'分';
+  }).join('、');
+
+  var prompt = '你是一位风趣温柔的娱乐形象顾问，正在为用户进行娱乐性颜值测试，用户知道这是模拟娱乐而非真实评估，擅长从心理认知和外在形象两个维度帮人看清自己的美。\n\n'
+    + '用户上传了照片做颜值测试，AI综合评分 '+sc+' 分（满分100），颜值类型是「'+bt.type+'」。\n'
+    + '各维度得分：'+dimDesc+'。\n\n'
+    + '请写一份约400字的专属颜值深度报告（纯文字，不要任何markdown格式）：\n\n'
+    + '【你的颜值特质】（约90字）\n'
+    + '分析这个颜值类型的外貌特质和气质风格，要有洞察力，让她感受到被真正看见。\n\n'
+    + '【你的颜值优势】（约80字）\n'
+    + '基于高分维度，指出她真正的颜值亮点在哪里，要具体有感染力。\n\n'
+    + '【你的成长空间】（约80字）\n'
+    + '温柔指出可以提升的方向，不是批评，是建设性洞察。\n\n'
+    + '【给你的3条具体建议】（约100字）\n'
+    + '针对她的类型给出3条真正可执行的提升建议，不要废话，要具体。\n\n'
+    + '最后一句：送给她一句关于她的美的、有力量的话。\n\n'
+    + '语言风格：温柔、真诚、有共情，像一个懂形象的好朋友在说话，绝对不能有AI感。';
+
+  var fallback = '你的颜值类型是「'+bt.type+'」。'+bt.desc
+    +'\n\n你有属于自己的美，只需要被认真对待。每一张脸都有它独特的故事，你的美值得被认真发现。💕';
+
+  // 超时控制
+  var controller = window.AbortController ? new AbortController() : null;
+  var timer = controller ? setTimeout(function(){ controller.abort(); }, 22000) : null;
+
+  fetch('/kimi', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      model: 'moonshot-v1-8k',
+      messages: [{role:'user', content:prompt}],
+      temperature: 0.88,
+      max_tokens: 800
+    }),
+    signal: controller ? controller.signal : undefined
+  })
+  .then(function(r){
+    if(timer) clearTimeout(timer);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  })
+  .then(function(data){
+    if(data.error) throw new Error(data.error);
+    var text = data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+    if(text){
+      _typeWriter(el, text);
+      _renderTips(bt, sc);
+    } else {
+      _showBeautyFallback(el, bt, sc, '服务繁忙，请稍后重试');
+    }
+  })
+  .catch(function(e){
+    if(timer) clearTimeout(timer);
+    console.warn('beauty kimi error:', e.message);
+    var msg = e.name==='AbortError' ? '分析超时，请重试' : '网络异常，请重试';
+    _showBeautyFallback(el, bt, sc, msg);
+  });
+}
+
+function _showBeautyFallback(el, bt, sc, msg){
+  el.innerHTML = '<div style="font-size:.84rem;color:#5a2040;line-height:1.85;margin-bottom:14px">'
+    + bt.desc + '</div>'
+    + '<div style="font-size:.78rem;color:#8b4a6b;margin-bottom:12px">⚠️ '+msg+'</div>'
+    + '<button onclick="window._lastBt&&_callBeautyKimi(window._lastBt,window._lastSc)" style="'
+    + 'padding:10px 20px;background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;border:none;'
+    + 'border-radius:12px;font-size:.82rem;cursor:pointer;font-weight:600;display:block;width:100%'
+    + '">↺ 重新获取 AI 分析</button>';
+  _renderTips(bt, sc);
+}
+
+function _typeWriter(el, text, speed){
+  speed = speed || 16;
+  el.innerHTML = ''; el.classList.add('typing-cursor');
+  var i = 0;
+  var t = setInterval(function(){
+    el.textContent += text[i++];
+    if(i >= text.length){ clearInterval(t); el.classList.remove('typing-cursor'); }
+  }, speed);
+}
+
+function _renderTips(bt, sc){
+  var card = document.getElementById('b-tips-card');
+  var cont = document.getElementById('b-tips-content');
+  if(!card||!cont) return;
+
+  var tips;
+  if(sc >= 85){
+    tips = [
+      '建立专属风格体系：你有很好的基础，现在需要找到属于你的专属风格而不是跟随流行。从发型颜色和穿搭色系入手，找到最衬托你的组合。',
+      '学会在不同场合"发挥"颜值：学一学在镜头前、见陌生人时如何自然展示自己最好的状态，好看不只是长在脸上，更在于怎么呈现。',
+      '颜值维护三件事：皮肤护理 + 睡眠质量 + 情绪管理。这三件事坚持做的人，5年后差距会非常明显。'
+    ];
+  } else if(sc >= 70){
+    tips = [
+      '优先把皮肤状态搞好：皮肤好是颜值的最大加分项，比任何化妆品都更自然持久。从防晒和基础保湿开始，这是最低成本最高回报的投资。',
+      '找到最适合你脸型的发型：一个好的发型能让颜值提升一个档次。去找一个专业发型师做评估，而不是随便跟一个流行款。',
+      '培养"被看见"的自信：站姿、眼神接触和笑容的自然度，比化妆更影响他人对你颜值的感知。每天对着镜子练习5分钟笑容。'
+    ];
+  } else {
+    tips = [
+      '先改变对自己的看法：试着每天找一个自己外貌上的优点写下来。改变自我认知是提升颜值感的第一步，也是最重要的一步。',
+      '用状态管理代替颜值焦虑：睡好、吃好、适量运动、情绪稳定——这四件事能让气色和精神状态明显改善，这才是颜值的真正基础。',
+      '用妆容和穿搭扬长避短：不需要变成另一个人，只需要让你现有的好看之处被更好地看见。找一个懂你的朋友帮你做一次形象诊断。'
+    ];
+  }
+
+  card.style.display = 'block';
+  var html = '';
+  for(var i=0;i<tips.length;i++){
+    html += '<div class="b-tip-item">'
+      +'<div class="b-tip-num" aria-hidden="true">'+(i+1)+'</div>'
+      +'<div>'+tips[i]+'</div></div>';
+  }
+  cont.innerHTML = html;
+}
+
+function beautyRetry(){
+  _hasPhoto = false;
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('start-screen').style.display = 'block';
+  // 重置上传区
+  resetPhoto();
+  // 重置 kimi 区为骨架屏
+  var el = document.getElementById('b-kimi-analysis');
+  if(el) el.innerHTML = '<div class="b-skeleton" aria-hidden="true">'
+    +'<div class="b-skel-line" style="width:90%"></div>'
+    +'<div class="b-skel-line" style="width:75%"></div>'
+    +'<div class="b-skel-line" style="width:85%"></div>'
+    +'<div class="b-skel-line" style="width:60%"></div>'
+    +'</div>';
+  var tips = document.getElementById('b-tips-card');
+  if(tips) tips.style.display = 'none';
+}
+</script>
+</body>
+</html>

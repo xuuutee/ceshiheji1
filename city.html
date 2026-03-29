@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>你的天选之城是哪里？🌆</title>
+<link rel="stylesheet" href="quiz-style.css">
+<style>
+:root{
+  --theme-pk:#6366f1;--theme-pu:#8b5cf6;
+  --theme-bg1:#f5f3ff;--theme-accent:linear-gradient(135deg,#6366f1,#a78bfa);
+  --theme-g1:#6366f1;--theme-g2:#a78bfa;
+  --tag-bg:rgba(99,102,241,.1);--sel-bg:rgba(99,102,241,.1);
+  --glow1:rgba(99,102,241,.18);--glow2:rgba(139,92,246,.18);
+}
+
+/* 城市结果大标题 */
+.city-result-hero{text-align:center;padding:8px 0 20px}
+.city-big-emoji{font-size:4rem;display:block;margin-bottom:10px;animation:popIn .5s cubic-bezier(.34,1.8,.64,1)}
+@keyframes popIn{from{transform:scale(0) rotate(-15deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.city-name-label{font-size:.76rem;color:#6366f1;letter-spacing:3px;font-weight:700;margin-bottom:6px;display:block;font-family:'ZCOOL QingKe HuangYou',cursive}
+.city-main-name{font-family:'ZCOOL QingKe HuangYou',cursive;font-size:clamp(2.4rem,9vw,3.6rem);background:linear-gradient(135deg,#6366f1,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:block;line-height:1.1;margin-bottom:8px}
+.city-tagline{font-size:.88rem;color:var(--tl);letter-spacing:.5px;margin-bottom:4px}
+
+/* 人格标签 */
+.persona-tags{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:18px 0 16px}
+.persona-tag{
+  padding:8px 16px;border-radius:30px;font-size:.82rem;font-weight:700;
+  letter-spacing:.5px;color:#fff;
+  animation:tagPop .4s cubic-bezier(.34,1.4,.64,1) both;
+}
+.persona-tag:nth-child(1){animation-delay:.0s}
+.persona-tag:nth-child(2){animation-delay:.07s}
+.persona-tag:nth-child(3){animation-delay:.14s}
+.persona-tag:nth-child(4){animation-delay:.21s}
+@keyframes tagPop{from{transform:scale(.7) translateY(8px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+
+.city-desc-box{background:rgba(99,102,241,.05);border-left:3px solid #6366f1;border-radius:0 14px 14px 0;padding:14px 18px;text-align:left;font-size:.87rem;color:var(--tm);line-height:1.85;margin:14px 0}
+
+/* 对比分布 */
+.rarity-section{background:rgba(255,255,255,.82);backdrop-filter:blur(16px);border-radius:20px;padding:20px 20px 16px;border:1.5px solid rgba(255,255,255,.9);box-shadow:0 4px 20px rgba(0,0,0,.05);margin-bottom:18px}
+.rarity-title{font-family:'ZCOOL QingKe HuangYou',cursive;font-size:.95rem;color:var(--td);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.rarity-title::before{content:'📊';font-size:1rem}
+.city-dist-list{display:flex;flex-direction:column;gap:9px}
+.city-dist-item{display:flex;align-items:center;gap:10px}
+.dist-name{font-size:.76rem;color:var(--tl);width:62px;flex-shrink:0;font-weight:500}
+.dist-bar-wrap{flex:1;height:7px;background:rgba(0,0,0,.06);border-radius:6px;overflow:hidden}
+.dist-bar{height:100%;border-radius:6px;transition:width 1.1s cubic-bezier(.34,1.2,.64,1)}
+.dist-pct{font-size:.7rem;color:var(--tl);width:30px;text-align:right;flex-shrink:0}
+.you-badge{background:linear-gradient(135deg,#6366f1,#a78bfa);color:#fff;font-size:.6rem;padding:2px 7px;border-radius:10px;font-weight:700;flex-shrink:0;letter-spacing:.5px}
+
+/* 分享区 */
+.share-section{background:linear-gradient(135deg,rgba(99,102,241,.08),rgba(167,139,250,.08));border:1.5px dashed rgba(99,102,241,.25);border-radius:20px;padding:20px;text-align:center;margin-bottom:18px}
+.share-title{font-family:'ZCOOL QingKe HuangYou',cursive;font-size:1.05rem;color:#6366f1;margin-bottom:6px;letter-spacing:.5px}
+.share-sub{font-size:.82rem;color:var(--tl);margin-bottom:16px;line-height:1.6}
+.share-copy-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 24px;background:linear-gradient(135deg,#6366f1,#a78bfa);color:#fff;border:none;border-radius:14px;font-size:.88rem;font-family:'ZCOOL QingKe HuangYou',cursive;letter-spacing:1px;cursor:pointer;transition:all .25s;box-shadow:0 5px 18px rgba(99,102,241,.28)}
+.share-copy-btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.share-copy-btn.copied{background:linear-gradient(135deg,#10b981,#34d399);box-shadow:0 5px 18px rgba(16,185,129,.28)}
+</style>
+<script src="quiz-engine.js" defer></script>
+</head>
+<body>
+<div id="particles-bg"></div>
+<nav>
+  <a href="index.html" class="nav-back">← 首页</a>
+  <div class="nav-title">天选之城测试</div>
+</nav>
+<div class="wrap">
+
+  <!-- 开始页 -->
+  <div id="start-screen">
+    <div class="start-hero">
+      <div class="start-eyebrow">✦ 生活方式 · 超准 ✦</div>
+      <span class="start-icon">🌆</span>
+      <h1 class="start-title">你的天选之城是哪里？</h1>
+      <p class="start-sub">12道人生选择题<br>从生活方式、工作观、性格多维度<br>找到最适合你的那座城市</p>
+    </div>
+    <div class="start-card">
+      <div class="start-stats">
+        <div class="stat-item"><span class="stat-n">12</span><span class="stat-l">道题</span></div>
+        <div class="stat-item"><span class="stat-n">8座</span><span class="stat-l">城市</span></div>
+        <div class="stat-item"><span class="stat-n">4选项</span><span class="stat-l">更准确</span></div>
+      </div>
+      <div class="start-features">
+        <div class="feat"><span class="feat-icon">🔥</span><span>给你专属人格城市标签，超适合分享</span></div>
+        <div class="feat"><span class="feat-icon">📊</span><span>看看多少人和你命中同一座城</span></div>
+        <div class="feat"><span class="feat-icon">✨</span><span>不只是推荐，而是你的人生匹配</span></div>
+      </div>
+      <button class="btn-start" id="start-btn">开始测试 🌆</button>
+    </div>
+  </div>
+
+  <!-- 答题 -->
+  <div id="quiz-screen" style="display:none">
+    <div class="progress-box">
+      <div class="prog-hd"><span class="prog-lbl">🌆 答题中</span><span class="prog-cnt" id="q-count">1 / 12</span></div>
+      <div class="prog-track"><div id="progress-bar" style="width:0%"></div></div>
+    </div>
+    <div id="questions-container"></div>
+    <div class="nav-btns">
+      <button class="btn-prev" id="btn-prev" onclick="QuizEngine.prevQ()">← 上一题</button>
+      <button class="btn-next" id="btn-next" onclick="QuizEngine.nextQ()" disabled>下一题 →</button>
+    </div>
+  </div>
+
+  <!-- 结果页 -->
+  <div id="result-screen" style="display:none">
+
+    <!-- 城市主卡（无照片） -->
+    <div class="result-card">
+      <div class="city-result-hero">
+        <span class="city-big-emoji" id="result-emoji">🌆</span>
+        <span class="city-name-label">✦ 你的天选之城 ✦</span>
+        <span class="city-main-name" id="result-type">—</span>
+        <div class="city-tagline" id="result-tagline"></div>
+      </div>
+      <!-- 人格标签（替代旧的普通标签） -->
+      <div class="persona-tags" id="result-bars"></div>
+      <!-- 城市描述 -->
+      <div class="city-desc-box" id="result-desc"></div>
+    </div>
+
+    <!-- 对比分布 —— 制造稀缺感和对比感 -->
+    <div class="rarity-section">
+      <div class="rarity-title">全国测试者城市分布</div>
+      <div class="city-dist-list" id="city-dist-list"></div>
+    </div>
+
+    <!-- Kimi 专属分析 -->
+    <div class="kimi-section">
+      <div class="kimi-hd">
+        <div class="kimi-dot"></div>
+        <span class="kimi-title-text">为什么偏偏是这座城市</span>
+      </div>
+      <div id="kimi-analysis"><div class="kimi-loading"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span>分析中，稍等一下～</span></div></div>
+    </div>
+
+    <!-- 分享引导 -->
+    <div class="share-section">
+      <div class="share-title">分享给朋友，看看你们的城市 💬</div>
+      <div class="share-sub">是命中同一座城，还是完全不同的人生？</div>
+      <button class="share-copy-btn" id="share-btn" onclick="copyShareText()">
+        📋 复制结果去分享
+      </button>
+    </div>
+
+    <!-- 其他测试 -->
+    <div class="cta-section">
+      <div class="cta-title">还想测测别的？💕</div>
+      <div class="cta-sub">每个测试都能帮你更了解自己</div>
+      <div class="other-tests">
+        <div class="other-tests-title">其他测试</div>
+        <div class="other-tests-grid">
+          <a href="love-brain.html" class="other-test-btn">💔 恋爱脑</a>
+          <a href="scumbag.html" class="other-test-btn">😈 识渣</a>
+          <a href="eq.html" class="other-test-btn">🧠 情商</a>
+          <a href="money.html" class="other-test-btn">💰 赚钱力</a>
+          <a href="beauty.html" class="other-test-btn">😍 颜值</a>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-retry" onclick="QuizEngine.retry()">↺ 再测一次</button>
+  </div>
+
+  <div class="footer">💕 超准测试合集 · 认识自己，才能更好地爱自己</div>
+</div>
+
+<script>
+// 8城市分布数据（制造稀缺感和对比感）
+const CITY_DIST = {
+  chengdu:  {pct:22,color:'#10b981',name:'成都'},
+  shanghai: {pct:18,color:'#6366f1',name:'上海'},
+  shenzhen: {pct:14,color:'#8b5cf6',name:'深圳'},
+  guangzhou:{pct:12,color:'#f97316',name:'广州'},
+  hangzhou: {pct:11,color:'#06b6d4',name:'杭州'},
+  changsha: {pct:9, color:'#ec4899',name:'长沙'},
+  dali:     {pct:7, color:'#84cc16',name:'大理'},
+  explorer: {pct:7, color:'#f59e0b',name:'到处漂'},
+};
+
+let _myCity='', _myResult=null;
+
+function renderDist(myCity){
+  const el=document.getElementById('city-dist-list');
+  if(!el) return;
+  const sorted=Object.entries(CITY_DIST).sort((a,b)=>b[1].pct-a[1].pct);
+  el.innerHTML=sorted.map(([key,{pct,color,name}])=>{
+    const isMe=key===myCity;
+    return `<div class="city-dist-item">
+      <span class="dist-name">${name}</span>
+      <div class="dist-bar-wrap">
+        <div class="dist-bar" style="width:0%;background:${color};${isMe?'box-shadow:0 0 8px '+color+'88':''}" data-w="${pct}"></div>
+      </div>
+      <span class="dist-pct">${pct}%</span>
+      ${isMe?'<span class="you-badge">👆 你</span>':''}
+    </div>`;
+  }).join('');
+  setTimeout(()=>{el.querySelectorAll('.dist-bar').forEach(b=>b.style.width=b.dataset.w+'%');},350);
+}
+
+function copyShareText(){
+  if(!_myResult) return;
+  const tags=(_myResult.tags||[]).join(' ');
+  const text=`我做了天选之城测试 🌆\n\n命中城市：${_myResult.cityName || _myResult.type}\n「${_myResult.tagline}」\n\n我的人格标签：\n${tags}\n\n你的天选之城是哪里？快来测 →`;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(()=>_onCopied()).catch(()=>_fallbackCopy(text));
+  } else _fallbackCopy(text);
+}
+function _fallbackCopy(text){
+  const ta=document.createElement('textarea');
+  ta.value=text;document.body.appendChild(ta);ta.select();
+  document.execCommand('copy');document.body.removeChild(ta);
+  _onCopied();
+}
+function _onCopied(){
+  const btn=document.getElementById('share-btn');
+  btn.textContent='✅ 已复制！去粘贴分享吧';btn.classList.add('copied');
+  setTimeout(()=>{btn.textContent='📋 复制结果去分享';btn.classList.remove('copied');},3000);
+}
+
+// 引擎回调：城市结果渲染后调用
+window._onCityResult=function(cityKey,result){
+  _myCity=cityKey; _myResult=result;
+  renderDist(cityKey);
+};
+
+window.QUIZ_CONFIG = {
+  name: '天选之城测试',
+  cityMode: true,
+  particles: ['🌆','🌿','🧭','💰','🌸','✈️','🏙️','🌊'],
+
+  kimiPrompt: function(result, score, maxScore, answerDetail, cityKey){
+    const cityName = result.cityName || result.type;
+    const tags = (result.tags||[]).join('、');
+    return `你是一位走过很多城市的生活方式顾问，擅长用有感染力的语言帮人找到属于自己的城市。
+
+用户完成了天选之城测试，命中城市是「${cityName}」，她的人格标签是：${tags}。
+答题路径：${answerDetail}
+
+请用约180字写一段分析（纯文字，不要任何格式符号）：
+第一段：根据她的答题路径，解释为什么「${cityName}」和她之间有一种命中注定的契合感（结合她的具体选择，有说服力）
+第二段：描述她在${cityName}的一个具体生活画面，有细节感，让她读完能想象出来
+最后一句：一句让她忍不住想转发给朋友的金句，关于她和这座城市之间的缘分
+
+语言要有温度、有画面感，像一个真的去过这座城市的好朋友在说话，绝对不能有AI感。`;
+  },
+
+  questions: [
+    {
+      text: '如果给你一个月的假期完全自由支配，你最想做什么？',
+      emotion: '🌴 一个月的自由，能照见你内心真正的渴望',
+      cityTags: ['explorer','chengdu','shanghai','stable'],
+      opts: [
+        '收拾行李，去一个从没去过的地方，哪怕语言不通也无所谓',
+        '宅在一个喜欢的城市，慢慢探索当地的咖啡馆、书店、市集',
+        '好好规划，把这个月用来做一些对职业发展有意义的事',
+        '在家附近找个安静的地方，彻底休息，什么都不做'
+      ]
+    },
+    {
+      text: '理想中的家是什么样子的？',
+      emotion: '🏠 你对"家"的想象，就是你对生活的想象',
+      cityTags: ['shanghai','chengdu','shenzhen','stable'],
+      opts: [
+        '在繁华区域，出门就是商场和地铁，生活极度便利',
+        '有个小院子或大露台，能种种花晒晒太阳，不需要太大',
+        '宽敞实用，交通方便，离工作区近，效率第一',
+        '在安静社区，周围有公园，邻居关系好，烟火气十足'
+      ]
+    },
+    {
+      text: '你对工作的理想状态，哪个最接近你？',
+      emotion: '💼 工作观，是选择城市最重要的指南针',
+      cityTags: ['shanghai','hangzhou','guangzhou','stable'],
+      opts: [
+        '在竞争激烈的行业，不断挑战自己，薪资天花板要高',
+        '做自己热爱的事，收入不一定最高，但要有成就感',
+        '以赚钱为核心目标，灵活高效，不在乎光环只在乎收益',
+        '稳稳当当，不求暴富，工作和生活要有清晰边界'
+      ]
+    },
+    {
+      text: '下班后或周末，你最享受的状态是？',
+      emotion: '🌆 你的休闲方式，藏着你真正的生活需求',
+      cityTags: ['chengdu','shanghai','dali','stable'],
+      opts: [
+        '泡一家好吃的馆子，或者在家做个有仪式感的晚饭，享受慢生活',
+        '约朋友去最新开的展览、音乐节、网红店，不断探索新鲜事物',
+        '去郊外走走、爬爬山，或者发发呆，让心彻底静下来',
+        '在家追剧、做做手工或者研究个新爱好，安静舒适就是最好的'
+      ]
+    },
+    {
+      text: '你对"安全感"的定义是什么？',
+      emotion: '🔒 安全感的来源，决定了你适合什么城市',
+      cityTags: ['stable','shanghai','guangzhou','chengdu'],
+      opts: [
+        '一份稳定的工作和可预期的收入，不需要太多，够用就好',
+        '在一个机会多的地方，感觉自己随时能找到新的出路',
+        '口袋里有钱，不依赖任何人，经济独立是最大的安全感',
+        '身边有熟悉的人，有归属感，扎根在一个地方生活'
+      ]
+    },
+    {
+      text: '说到"吃"，你更接近哪种状态？',
+      emotion: '🍜 一个人对吃的态度，就是她对生活的态度',
+      cityTags: ['chengdu','changsha','shanghai','stable'],
+      opts: [
+        '吃是大事，愿意花时间研究好吃的，美食是人生一大乐趣',
+        '喜欢热辣刺激，宵夜烧烤，吃饭要有气氛要热闹',
+        '吃什么不太重要，方便快捷就好，不想在吃上花太多时间',
+        '喜欢自己做饭，家常菜就很快乐，不需要多花哨'
+      ]
+    },
+    {
+      text: '如果要选一个词形容你理想的人生节奏，你会选？',
+      emotion: '⏱️ 节奏感，是城市匹配最核心的因素',
+      cityTags: ['dali','shenzhen','guangzhou','stable'],
+      opts: [
+        '自由，不受时间和地点约束，想快就快，想慢就慢',
+        '快而有冲劲，每件事都有目标，不喜欢时间被浪费',
+        '高效务实，把精力集中在能产生价值的事情上',
+        '慢而有质感，不赶，认认真真地过好每一天'
+      ]
+    },
+    {
+      text: '你最害怕的一种生活状态是什么？',
+      emotion: '😰 恐惧往往比渴望更能说明你真正需要什么',
+      cityTags: ['stable','explorer','chengdu','shenzhen'],
+      opts: [
+        '一眼看到头的生活，年复一年没有变化，渐渐失去激情',
+        '总是在赶，没有喘息时间，每天活得像在完成任务',
+        '安于现状没有往前走，回头一看什么都没有改变',
+        '在陌生城市，没有朋友，没有根，感觉自己飘在空中'
+      ]
+    },
+    {
+      text: '你理想的城市气质，哪个最吸引你？',
+      emotion: '🏙️ 城市的气质，就是你内心的投影',
+      cityTags: ['shanghai','dali','hangzhou','changsha'],
+      opts: [
+        '国际感、快节奏、机会多，光是站在街上就觉得充满可能',
+        '慢悠悠、有山有水、不卷，让人想就这样住下来',
+        '精致、文艺、有品质感，科技和人文完美融合',
+        '真实、接地气、热辣，包容所有人的喜怒哀乐'
+      ]
+    },
+    {
+      text: '如果钱不是问题，你最想要的生活方式是？',
+      emotion: '💭 理想的生活方式，就是你的天选城市的样子',
+      cityTags: ['chengdu','explorer','shanghai','guangzhou'],
+      opts: [
+        '在生活成本适中、自然环境好的城市，轻松地做自己热爱的事',
+        '没有固定的家，一年去几个城市住，体验不同的人生',
+        '在世界级大都市，有最好的资源，和最聪明的人合作',
+        '在自己的城市做一个小而美的生意，赚够花的钱，踏实生活'
+      ]
+    },
+    {
+      text: '你觉得"成功"对你来说是什么？',
+      emotion: '🏆 你对成功的定义，是你选择城市的底层逻辑',
+      cityTags: ['dali','explorer','shenzhen','guangzhou'],
+      opts: [
+        '每天早上醒来，觉得活得很值，做的事有意义',
+        '体验过足够多的人生，没有遗憾地说"我活过了"',
+        '在自己的领域做到顶尖，被人认可，拿到对应的回报',
+        '让重要的人过得好，生活稳定踏实，家庭幸福'
+      ]
+    },
+    {
+      text: '你对自己未来5年的规划，哪个最接近？',
+      emotion: '🗺️ 最后一题，你的未来蓝图就是你的城市坐标',
+      cityTags: ['shanghai','hangzhou','chengdu','stable'],
+      opts: [
+        '在快速发展的行业，5年内做到一个让自己满意的高度',
+        '用技术或创意打造自己的品牌，做一件有长期价值的事',
+        '把一个具体的赚钱目标做到位，财务自由是第一步',
+        '让生活慢慢变得更好，结婚、安家、把日子过得扎实'
+      ]
+    },
+  ],
+
+  cityResults: {
+    shanghai: {
+      cityName:'上海', emoji:'🌆', type:'上海',
+      tagline:'繁华不是喧嚣，是你内心想要的那种密度',
+      desc:'你对效率有要求，对生活也有品质，你想要的那种"快而有质感"，只有上海能给你。这座城市会逼你成长，也会给你足够的回报。',
+      tags:['🔥 高压适应者','🌆 城市野心家','🧠 高效率成瘾者','💎 精致生活派'],
+      tagColors:['#6366f1','#8b5cf6','#4f46e5','#7c3aed'],
+      fallbackInsight:'上海的节奏和你内心的节拍是一致的——快，但不慌。你在那里会找到属于自己的坐标 💕'
+    },
+    shenzhen: {
+      cityName:'深圳', emoji:'🚀', type:'深圳',
+      tagline:'这座城市从不问你从哪里来，只看你能做什么',
+      desc:'你有冲劲，不怕从零开始，对机会的嗅觉灵敏。深圳是一座用结果说话的城市，它奖励的正是你这种人——敢想敢做，不设限。',
+      tags:['🚀 创业基因型','💡 打破规则者','⚡ 不服输人格','🌟 从零到一型'],
+      tagColors:['#8b5cf6','#7c3aed','#6d28d9','#5b21b6'],
+      fallbackInsight:'深圳是中国最年轻的城市，它等待的就是你这样不甘平凡的人 💕'
+    },
+    chengdu: {
+      cityName:'成都', emoji:'🌿', type:'成都',
+      tagline:'松弛感不是懒，是你找到了生活真正的重量',
+      desc:'你知道生活不只是工作，你想要的那种"认认真真过日子"，成都最懂。这里的人不焦虑，但也在认真地活着。这是属于你的频率。',
+      tags:['🌿 反内卷先锋','🍜 享乐主义者','☀️ 松弛感本感','🌸 生活美学派'],
+      tagColors:['#10b981','#059669','#047857','#065f46'],
+      fallbackInsight:'成都不会催你，但会让你发现，原来把日子过好本身就是一种了不起的能力 💕'
+    },
+    guangzhou: {
+      cityName:'广州', emoji:'💰', type:'广州',
+      tagline:'不爱名声爱实际，这座城市和你一样务实',
+      desc:'你要的不是光环，而是真实的机会和回报。广州从不炒概念，只论实力——你们之间有一种默契，叫做"用结果说话"。',
+      tags:['💰 搞钱优先型人格','🤝 务实行动派','📦 实干出头型','🔑 机会捕手'],
+      tagColors:['#f97316','#ea580c','#c2410c','#9a3412'],
+      fallbackInsight:'广州不在乎你从哪里来，只在乎你能做什么——这座城市的规则刚好适合你 💕'
+    },
+    hangzhou: {
+      cityName:'杭州', emoji:'🌊', type:'杭州',
+      tagline:'在最美的地方，做最有意思的事',
+      desc:'你既有审美，也有野心，想要的是那种"优雅而有力量"的感觉。杭州的互联网基因和江南气质完美融合，专门为你这种人而存在。',
+      tags:['🌊 精致野心家','🎨 审美觉醒者','💻 数字游民型','🍃 有品质感人格'],
+      tagColors:['#06b6d4','#0891b2','#0e7490','#155e75'],
+      fallbackInsight:'杭州告诉你：美好生活和有意思的工作，从来不是对立的 💕'
+    },
+    changsha: {
+      cityName:'长沙', emoji:'🔥', type:'长沙',
+      tagline:'热辣、真实、不装，这才是你想要的烟火气',
+      desc:'你骨子里接地气，喜欢真实的人和真实的生活。长沙的文化底气、热辣的街头、不装不端的城市气质，和你的性格一拍即合。',
+      tags:['🔥 热辣人格本辣','🎭 文化消费主力','🌶️ 反精英主义者','🎤 爱玩会玩型'],
+      tagColors:['#ec4899','#db2777','#be185d','#9d174d'],
+      fallbackInsight:'长沙不pretend，你也不，所以你们之间有种天然的默契 💕'
+    },
+    dali: {
+      cityName:'大理', emoji:'🏔️', type:'大理',
+      tagline:'你不是在逃离，你是在找到真正的自己',
+      desc:'你渴望的不是更快，而是更真实。大理是一个让人可以慢下来想清楚"我到底要什么"的地方，而这正是你现在最需要的答案。',
+      tags:['🏔️ 数字游牧先锋','🌱 反城市化人格','✨ 自由灵魂型','🎨 生活艺术家'],
+      tagColors:['#84cc16','#65a30d','#4d7c0f','#3f6212'],
+      fallbackInsight:'大理不是终点，而是你重新出发的地方 💕'
+    },
+    explorer: {
+      cityName:'到处漂', emoji:'🧭', type:'哪里都是你的城',
+      tagline:'你不属于某一座城，你属于整个世界',
+      desc:'你对定居没有特别强烈的渴望，安全感来自内心而不是地理位置。你需要的城市会随你的状态改变——这种自由，才是你真正想要的。',
+      tags:['🧭 无边界生活者','🌍 永远在路上型','🔓 自由意志优先','🎒 背包客人格'],
+      tagColors:['#f59e0b','#d97706','#b45309','#92400e'],
+      fallbackInsight:'家不是一个地址，是你走到哪里都能找到的那种感觉。你已经有了 💕'
+    },
+    stable: {
+      cityName:'一座安静的城', emoji:'🏡', type:'一座安静的城',
+      tagline:'不需要很大，只要是你真正想要的那种生活',
+      desc:'你要的不是最繁华的城市，而是一个让你感觉"我在这里"的地方。节奏慢一点，压力小一点，和重要的人在一起，这才是你的天选答案。',
+      tags:['🏡 扎根生活家','❤️ 关系优先型','🌾 反焦虑人格','☕ 慢活践行者'],
+      tagColors:['#64748b','#475569','#334155','#1e293b'],
+      fallbackInsight:'不是不够努力，是你清楚自己要的是什么——这种清醒比任何野心都难得 💕'
+    }
+  }
+};
+</script>
+</body>
+</html>
